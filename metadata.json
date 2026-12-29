@@ -1,0 +1,6 @@
+{
+  "name": "Puppet FC 27",
+  "description": "Big-head cartoon puppet football game with FC-style Kick Off, Career Mode, Champions League, World Cup, Tournaments, Training, and responsive touch gameplay.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
