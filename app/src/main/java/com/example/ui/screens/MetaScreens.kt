@@ -73,6 +73,7 @@ import com.example.data.model.MatchFormat
 import com.example.data.model.TrainingDrill
 import com.example.data.model.TrophyRecord
 import com.example.data.model.Weather
+import com.example.ui.AppStrings
 import com.example.ui.components.BroadcastTopBar
 import com.example.ui.components.FcChip
 import com.example.ui.components.FcPrimaryButton
@@ -286,6 +287,7 @@ fun SettingsScreen(
   onResetAll: () -> Unit,
 ) {
   val context = LocalContext.current
+  fun tr(key: String, fallback: String) = AppStrings.text(context, key, fallback)
   val languagePrefs = remember { context.getSharedPreferences("fc27_preferences", android.content.Context.MODE_PRIVATE) }
   var selectedLanguage by remember { mutableStateOf(languagePrefs.getString("app_language", "en") ?: "en") }
   var languageMenuExpanded by remember { mutableStateOf(false) }
@@ -298,7 +300,7 @@ fun SettingsScreen(
     modifier = Modifier.fillMaxSize().background(PitchVoid).windowInsetsPadding(WindowInsets.safeDrawing)
   ) {
     BroadcastTopBar(
-      title = "Settings",
+      title = tr("settings", "Settings"),
       subtitle = "Audio, touch controls & saved data",
       onBack = onBack,
     )
@@ -309,7 +311,7 @@ fun SettingsScreen(
         modifier = Modifier.weight(0.5f).fillMaxHeight().clip(RoundedCornerShape(14.dp)).background(StadiumCard).border(1.dp, StadiumBorder, RoundedCornerShape(14.dp)).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        Text("LANGUAGE", fontFamily = DisplayFontFamily, fontWeight = FontWeight.Black, fontSize = 17.sp, color = ChampionsCyan)
+        Text(tr("language", "LANGUAGE"), fontFamily = DisplayFontFamily, fontWeight = FontWeight.Black, fontSize = 17.sp, color = ChampionsCyan)
         Box {
           Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(StadiumCardHigh).clickable { languageMenuExpanded = true }.padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(languages.firstOrNull { it.first == selectedLanguage }?.second ?: "English", color = BroadcastWhite, fontSize = 14.sp)
@@ -326,10 +328,10 @@ fun SettingsScreen(
             }
           }
         }
-        Text("AUDIO & ATMOSPHERE", fontFamily = DisplayFontFamily, fontWeight = FontWeight.Black, fontSize = 17.sp, color = PitchVolt)
-        ToggleRow("Sound Effects (Kicks & Whistle)", settings.sfxEnabled) { v -> onUpdate { it.copy(sfxEnabled = v) } }
-        ToggleRow("Stadium Crowd & Goal Roar", settings.crowdEnabled) { v -> onUpdate { it.copy(crowdEnabled = v) } }
-        ToggleRow("Haptic Vibration Feedback", settings.hapticsEnabled) { v -> onUpdate { it.copy(hapticsEnabled = v) } }
+        Text(tr("audio_atmosphere", "AUDIO & ATMOSPHERE"), fontFamily = DisplayFontFamily, fontWeight = FontWeight.Black, fontSize = 17.sp, color = PitchVolt)
+        ToggleRow(tr("sound_effects", "Sound Effects (Kicks & Whistle)"), settings.sfxEnabled) { v -> onUpdate { it.copy(sfxEnabled = v) } }
+        ToggleRow(tr("stadium_crowd", "Stadium Crowd & Goal Roar"), settings.crowdEnabled) { v -> onUpdate { it.copy(crowdEnabled = v) } }
+        ToggleRow(tr("haptic_feedback", "Haptic Vibration Feedback"), settings.hapticsEnabled) { v -> onUpdate { it.copy(hapticsEnabled = v) } }
         Column {
           Text("Master SFX Volume: ${(settings.sfxVolume * 100).toInt()}%", fontFamily = MonoFontFamily, fontSize = 11.sp, color = BroadcastSilver)
           Slider(
@@ -346,20 +348,20 @@ fun SettingsScreen(
         verticalArrangement = Arrangement.SpaceBetween,
       ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          Text("GAMEPLAY & CONTROLS", fontFamily = DisplayFontFamily, fontWeight = FontWeight.Black, fontSize = 17.sp, color = ChampionsCyan)
-          Text("Default Difficulty", fontSize = 11.sp, color = BroadcastMuted)
+          Text(tr("gameplay_controls", "GAMEPLAY & CONTROLS"), fontFamily = DisplayFontFamily, fontWeight = FontWeight.Black, fontSize = 17.sp, color = ChampionsCyan)
+          Text(tr("default_difficulty", "Default Difficulty"), fontSize = 11.sp, color = BroadcastMuted)
           Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Difficulty.entries.forEach { d ->
               FcChip(d.label, settings.defaultDifficulty == d.name, { onUpdate { it.copy(defaultDifficulty = d.name) } }, TrophyGold)
             }
           }
-          Text("Default Match Format", fontSize = 11.sp, color = BroadcastMuted)
+          Text(tr("default_match_format", "Default Match Format"), fontSize = 11.sp, color = BroadcastMuted)
           Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             MatchFormat.entries.forEach { f ->
               FcChip(f.label, settings.matchFormat == f.name, { onUpdate { it.copy(matchFormat = f.name) } }, ChampionsCyan)
             }
           }
-          Text("Default Weather", fontSize = 11.sp, color = BroadcastMuted)
+          Text(tr("default_weather", "Default Weather"), fontSize = 11.sp, color = BroadcastMuted)
           Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(Weather.NIGHT, Weather.CLEAR, Weather.SUNSET, Weather.RAIN, Weather.SNOW).forEach { w ->
               FcChip(w.label, settings.defaultWeather == w.name, { onUpdate { it.copy(defaultWeather = w.name) } }, PitchVolt)
