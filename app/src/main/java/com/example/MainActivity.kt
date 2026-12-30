@@ -132,6 +132,7 @@ fun PuppetFC27App(vm: GameViewModel = viewModel()) {
             onCustomMatch = { vm.openKickOff(custom = true) },
             onSettings = { vm.navigate(AppRoute.Settings) },
             onTrophyRoom = { vm.navigate(AppRoute.TrophyRoom) },
+            onStore = { vm.openStore() },
           )
 
         is AppRoute.KickOffSetup ->
