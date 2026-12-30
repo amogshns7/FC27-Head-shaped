@@ -279,24 +279,78 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
   fun openPlayerCareerMode() {
     viewModelScope.launch { _playerCareerState.value = repository.loadPlayerCareer(); navigate(AppRoute.PlayerCareer) }
   }
-  fun createPlayerCareer(name: String, nation: String, position: String, clubId: String) {
-    val state = PlayerCareerState(playerName = name.ifBlank { "Alex Player" }, nationality = nation.ifBlank { "Germany" },
+  fun createPlayerCareer(
+    name: String, nation: String, position: String, clubId: String,
+    shirtNumber: Int, heightCm: Int, weightKg: Int, preferredFoot: String, archetype: String, faceStyle: String,
+  ) {
+    val basePace = when (archetype) { "Speedster" -> 74; "Defender" -> 58; else -> if (position == "FWD") 70 else 64 }
+    val baseShooting = when (archetype) { "Finisher" -> 74; "Playmaker" -> 62; "Defender" -> 54; else -> if (position == "FWD") 70 else 62 }
+    val basePassing = when (archetype) { "Playmaker" -> 74; "Finisher" -> 60; else -> if (position == "MID") 70 else 64 }
+    val state = PlayerCareerState(
+      playerName = name.ifBlank { "Alex Player" }, nationality = nation.ifBlank { "Germany" },
       position = position, clubId = clubId, overall = 65,
-      pace = if (position == "FWD") 70 else 64, shooting = if (position == "FWD") 70 else 62,
-      passing = if (position == "MID") 70 else 64)
+      pace = basePace, shooting = baseShooting, passing = basePassing,
+      age = 17, shirtNumber = shirtNumber.coerceIn(1, 99),
+      heightCm = heightCm.coerceIn(150, 210), weightKg = weightKg.coerceIn(45, 120),
+      preferredFoot = preferredFoot, archetype = archetype, faceStyle = faceStyle,
+    )
     _playerCareerState.value = state
     viewModelScope.launch { repository.savePlayerCareer(state); showToast("Player career started at ${TeamCatalog.getById(clubId).name}") }
   }
+
   fun trainPlayerCareer() {
     val pc = _playerCareerState.value ?: return
     if (pc.trainingPoints <= 0) { showToast("No training points left this week."); return }
-    val next = pc.copy(overall = (pc.overall + 1).coerceAtMost(99),
-      pace = (pc.pace + if (pc.position == "FWD") 1 else 0).coerceAtMost(99),
-      shooting = (pc.shooting + if (pc.position == "FWD") 1 else 0).coerceAtMost(99),
-      passing = (pc.passing + if (pc.position == "MID") 1 else 0).coerceAtMost(99), trainingPoints = pc.trainingPoints - 1)
+    val next = pc.copy(
+      overall = (pc.overall + 1).coerceAtMost(99),
+      pace = (pc.pace + if (pc.archetype == "Speedster" || pc.position == "FWD") 1 else 0).coerceAtMost(99),
+      shooting = (pc.shooting + if (pc.archetype == "Finisher") 1 else 0).coerceAtMost(99),
+      passing = (pc.passing + if (pc.archetype == "Playmaker" || pc.position == "MID") 1 else 0).coerceAtMost(99),
+      trainingPoints = pc.trainingPoints - 1,
+      fitness = (pc.fitness - 3).coerceAtLeast(55),
+    )
     _playerCareerState.value = next
     viewModelScope.launch { repository.savePlayerCareer(next); showToast("Training complete • OVR ${next.overall}") }
   }
+
+  fun simulatePlayerCareerFixture() {
+    val pc = _playerCareerState.value ?: return
+    val opponents = TeamCatalog.clubs.filter { it.id != pc.clubId && !it.isNational }
+    val opponent = opponents.getOrNull(pc.simulatedMatches % opponents.size.coerceAtLeast(1))
+    val opponentName = opponent?.name ?: "Rival FC"
+    val playerContribution = if (pc.position == "GK") 0 else Random.nextInt(0, 3)
+    val teamGoals = (playerContribution + Random.nextInt(0, 3)).coerceAtMost(5)
+    val opponentGoals = Random.nextInt(0, 4)
+    val points = if (teamGoals > opponentGoals) 3 else if (teamGoals == opponentGoals) 1 else 0
+    val scored = if (pc.position == "GK") 0 else minOf(playerContribution, teamGoals)
+    val assists = if (scored > 0 && pc.position != "FWD") 1 else if (scored > 1) 1 else 0
+    val played = pc.simulatedMatches + 1
+    val finished = played >= 10
+    val next = pc.copy(
+      appearances = pc.appearances + 1,
+      goals = pc.goals + scored,
+      assists = pc.assists + assists,
+      overall = (pc.overall + if (points == 3 && played % 3 == 0) 1 else 0).coerceAtMost(99),
+      form = (pc.form + if (points == 3) 5 else if (points == 1) 1 else -4).coerceIn(25, 99),
+      morale = (pc.morale + if (points == 3) 4 else if (points == 1) 1 else -3).coerceIn(20, 100),
+      fitness = (pc.fitness - 6).coerceAtLeast(45),
+      managerTrust = (pc.managerTrust + if (points == 3) 3 else if (points == 1) 1 else -1).coerceIn(0, 100),
+      calendarWeek = if (finished) 1 else played + 1,
+      simulatedMatches = if (finished) 0 else played,
+      leaguePoints = pc.leaguePoints + points,
+      leaguePosition = (11 - ((pc.leaguePoints + points) / 3)).coerceIn(1, 20),
+      trainingPoints = if (finished) 3 else pc.trainingPoints,
+      age = if (finished) pc.age + 1 else pc.age,
+      season = if (finished) pc.season + 1 else pc.season,
+      lastMatchSummary = "Week ${pc.calendarWeek}: ${TeamCatalog.getById(pc.clubId).name} ${teamGoals}–${opponentGoals} ${opponentName}. ${if (points == 3) "Victory" else if (points == 1) "Draw" else "Defeat"} • +${points} league points.",
+    )
+    _playerCareerState.value = next
+    viewModelScope.launch {
+      repository.savePlayerCareer(next)
+      showToast(if (finished) "Season completed • Season ${next.season} begins" else "Fixture simulated • ${points} league points")
+    }
+  }
+
   fun playPlayerCareerMatch() {
     val pc = _playerCareerState.value ?: return
     val club = TeamCatalog.getById(pc.clubId)
