@@ -628,8 +628,9 @@ class MatchEngine(
       tryKickBall(actor, kickStrength, specialAbility = null)
     }
 
-    if (input.specialTriggered && homeSpecialCharge >= 1f) {
-      homeSpecialCharge = 0f
+    val specialCharge = if (actor.isHome) homeSpecialCharge else awaySpecialCharge
+    if (input.specialTriggered && specialCharge >= 1f) {
+      if (actor.isHome) homeSpecialCharge = 0f else awaySpecialCharge = 0f
       triggerSpecialAbility(actor)
     }
   }
