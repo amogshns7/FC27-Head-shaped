@@ -39,6 +39,7 @@ class OnlineMatchService {
   @Volatile private var joined = false
   @Volatile private var peerReady = false
   private var joinRef = "1"
+  @Volatile private var activeTopic = ""
 
   suspend fun createRoom(): OnlineRoom = requestRoom("create", null)
   suspend fun joinRoom(code: String): OnlineRoom = requestRoom("join", code)
@@ -78,6 +79,7 @@ class OnlineMatchService {
       override fun onOpen(webSocket: WebSocket, response: okhttp3.Response) {
         listener?.onStatus("وصل شد؛ در حال ورود به اتاق…")
         val topic = "realtime:fc27:${room.channelId}"
+        activeTopic = topic
         val payload = JSONObject()
           .put("config", JSONObject()
             .put("broadcast", JSONObject().put("ack", true).put("self", false))
@@ -150,7 +152,7 @@ class OnlineMatchService {
     val active = socket ?: return
     val ref = refs.getAndIncrement().toString()
     active.send(JSONObject()
-      .put("topic", "realtime:fc27")
+      .put("topic", activeTopic)
       .put("event", "broadcast")
       .put("payload", JSONObject()
         .put("type", "broadcast")
