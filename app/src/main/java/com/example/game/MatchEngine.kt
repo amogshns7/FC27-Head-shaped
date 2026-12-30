@@ -630,25 +630,29 @@ class MatchEngine(
 
     actor.aiDecisionTimer -= dt
     if (actor.aiDecisionTimer <= 0f) {
-      actor.aiDecisionTimer = diff.aiReactionSec
+      // Small reaction variation prevents robotic, perfectly periodic movement.
+      actor.aiDecisionTimer = diff.aiReactionSec * (0.88f + rng.nextFloat() * 0.24f)
+      val ballLead = (ball.vx * 0.16f).coerceIn(-72f, 72f)
+      val predictedBallX = (ball.x + ballLead).coerceIn(48f, PitchWorld.WIDTH - 48f)
       if (isKeeper) {
         val homeZoneX = if (actor.isHome) 126f else 874f
         val chaseLimit = if (actor.isHome) 255f else 745f
         val ballComing = if (actor.isHome) ball.x < 420f else ball.x > 580f
+        // Keepers track the projected ball lane but stay inside a sensible goal zone.
         actor.aiTargetX =
           if (ballComing) {
-            if (actor.isHome) ball.x.coerceIn(88f, chaseLimit)
-            else ball.x.coerceIn(chaseLimit, 912f)
+            if (actor.isHome) predictedBallX.coerceIn(88f, chaseLimit)
+            else predictedBallX.coerceIn(chaseLimit, 912f)
           } else {
-            homeZoneX
+            homeZoneX + (predictedBallX - homeZoneX).coerceIn(-34f, 34f) * 0.22f
           }
       } else {
         val attackDir = if (actor.isHome) 1f else -1f
-        val desiredOffset = -attackDir * 36f
-        actor.aiTargetX = (ball.x + desiredOffset).coerceIn(130f, 870f)
-        // Retreating when opponent is very close to own goal
+        // Approach the projected ball from behind instead of chasing its current position.
+        actor.aiTargetX = (predictedBallX - attackDir * 42f).coerceIn(130f, 870f)
+        // Defenders recover toward their own goal when play enters the danger area.
         if (!actor.isHome && ball.x > 790f && actor.x < ball.x) {
-          actor.aiTargetX = 815f
+          actor.aiTargetX = 815f + (predictedBallX - 815f).coerceIn(-28f, 28f) * 0.2f
         }
       }
     }
