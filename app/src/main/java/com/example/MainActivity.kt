@@ -44,6 +44,7 @@ import com.example.ui.screens.MainMenuScreen
 import com.example.ui.screens.MatchPlayScreen
 import com.example.ui.screens.PreMatchScreen
 import com.example.ui.screens.SettingsScreen
+import com.example.ui.screens.StoreScreen
 import com.example.ui.screens.TournamentHubScreen
 import com.example.ui.screens.TrainingHubScreen
 import com.example.ui.screens.TrophyRoomScreen
@@ -232,6 +233,12 @@ fun PuppetFC27App(vm: GameViewModel = viewModel()) {
             history = history,
             onBack = { vm.popBack() },
             onUnlockStadium = { vm.unlockStadium(it) },
+          )
+
+        AppRoute.Store ->
+          StoreScreen(
+            coins = profile.coins,
+            onBack = { vm.popBack() },
           )
 
         AppRoute.Settings ->
