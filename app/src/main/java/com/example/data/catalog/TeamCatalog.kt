@@ -39,7 +39,7 @@ object TeamCatalog {
         awayKit = Kit("Obsidian Gold", 0xFF111827, 0xFFA50044, 0xFF00D2FF, 0xFF111827, 0xFF111827, KitPattern.SOLID),
         thirdKit = Kit("Neon Mint", 0xFF2EE6A6, 0xFF0B2E26, 0xFFFFFFFF, 0xFF0F766E, 0xFF2EE6A6, KitPattern.CHEVRON),
         defaultStadiumId = "campnova",
-        rosterIds = listOf("messi", "yamal", "lewandowski", "pedri", "ter_stegen"),
+        rosterIds = listOf("yamal", "lewandowski", "pedri", "ter_stegen"),
         stars = 5,
       ),
       Team(
@@ -107,7 +107,7 @@ object TeamCatalog {
         awayKit = Kit("Royal Navy", 0xFF1E3A8A, 0xFF93C5FD, 0xFFFFFFFF, 0xFF172554, 0xFF1E3A8A, KitPattern.HOOPS),
         thirdKit = Kit("White Tricolor", 0xFFF8FAFC, 0xFFDA291C, 0xFF111827, 0xFF111827, 0xFFF8FAFC, KitPattern.HOOPS),
         defaultStadiumId = "anfield",
-        rosterIds = listOf("ronaldo", "bruno", "rashford", "onana"),
+        rosterIds = listOf("bruno", "rashford", "onana"),
         stars = 3,
       ),
       Team(
@@ -364,6 +364,11 @@ object TeamCatalog {
         league = spec.league,
         isNational = false,
         budgetM = (template.budgetM * 0.72).toInt(),
+        rosterIds = when (spec.id) {
+          "inter_miami" -> listOf("messi", "de_paul", "casemiro", "german_berterame", "dayne_st_clair")
+          "al_nassr" -> listOf("ronaldo", "mane", "joao_felix", "samu_costa")
+          else -> template.rosterIds
+        },
         stars = 0,
       )
     }

@@ -83,8 +83,14 @@ object PlayerCatalog {
       p("ter_stegen", "Marc ter Stegen", "TER STEGEN", "Germany", "DE", Position.GK, 1, 88, 56, 40, 86, 55, 86, 80, 42, "barcelona", "germany", SpecialAbility.IRON_WALL, 0xFFF1CBB0, HairStyle.SLICK, 0xFF8C6B4A, FacialHair.STUBBLE, 0xFF00E676, false, 1.0f),
 
       // --- INTER MIAMI / LEGENDS (also available in Transfer Market & National Teams) ---
-      p("messi", "Lionel Messi", "MESSI", "Argentina", "AR", Position.FWD, 10, 94, 86, 94, 95, 97, 36, 70, 95, "barcelona", "argentina", SpecialAbility.CURVE_WIZARD, 0xFFE8BE9D, HairStyle.SHORT, 0xFF3A281E, FacialHair.BEARD, 0xFF00D2FF, true, 1.05f),
-      p("ronaldo", "Cristiano Ronaldo", "RONALDO", "Portugal", "PT", Position.FWD, 7, 92, 87, 95, 82, 88, 38, 88, 85, "man_utd", "portugal", SpecialAbility.SUPER_HEADER, 0xFFD9A67E, HairStyle.SLICK, 0xFF1F1612, FacialHair.NONE, 0xFFFFB800, true, 1.06f),
+      p("messi", "Lionel Messi", "MESSI", "Argentina", "AR", Position.FWD, 10, 94, 86, 94, 95, 97, 36, 70, 95, "inter_miami", "argentina", SpecialAbility.CURVE_WIZARD, 0xFFE8BE9D, HairStyle.SHORT, 0xFF3A281E, FacialHair.BEARD, 0xFF00D2FF, true, 1.05f),
+      p("ronaldo", "Cristiano Ronaldo", "RONALDO", "Portugal", "PT", Position.FWD, 7, 92, 87, 95, 82, 88, 38, 88, 85, "al_nassr", "portugal", SpecialAbility.SUPER_HEADER, 0xFFD9A67E, HairStyle.SLICK, 0xFF1F1612, FacialHair.NONE, 0xFFFFB800, true, 1.06f),
+      p("mane", "Sadio Mané", "MANÉ", "Senegal", "SN", Position.FWD, 10, 87, 90, 86, 80, 88, 40, 78, 52, "al_nassr", "", SpecialAbility.LIGHTNING_DASH, 0xFF6C4229, HairStyle.SHORT, 0xFF171312, FacialHair.STUBBLE, 0xFFFFB800, false, 1.0f),
+      p("joao_felix", "João Félix", "FÉLIX", "Portugal", "PT", Position.FWD, 79, 86, 87, 84, 84, 90, 38, 68, 58, "al_nassr", "portugal", SpecialAbility.CURVE_WIZARD, 0xFFE5B996, HairStyle.SHORT, 0xFF281E18, FacialHair.NONE, 0xFFFFB800, false, 1.0f),
+      p("samu_costa", "Samú Costa", "SAMÚ", "Portugal", "PT", Position.MID, 16, 83, 78, 72, 82, 79, 78, 82, 24, "al_nassr", "portugal", SpecialAbility.MAGNET_TRAP, 0xFFE2B592, HairStyle.SHORT, 0xFF2A2018, FacialHair.STUBBLE, 0xFFFFB800, false, 1.0f),
+      p("casemiro", "Casemiro", "CASEMIRO", "Brazil", "BR", Position.MID, 18, 86, 62, 72, 80, 76, 88, 90, 30, "inter_miami", "brazil", SpecialAbility.POWER_ROCKET, 0xFF9C6842, HairStyle.SHORT, 0xFF171312, FacialHair.STUBBLE, 0xFF00D2FF, false, 1.0f),
+      p("german_berterame", "Germán Berterame", "BERTERAME", "Mexico", "MX", Position.FWD, 9, 83, 84, 84, 72, 82, 36, 78, 35, "inter_miami", "", SpecialAbility.POWER_ROCKET, 0xFFE2B592, HairStyle.SHORT, 0xFF2A2018, FacialHair.STUBBLE, 0xFF00D2FF, false, 1.0f),
+      p("dayne_st_clair", "Dayne St. Clair", "ST. CLAIR", "Canada", "CA", Position.GK, 97, 84, 56, 34, 72, 50, 84, 82, 20, "inter_miami", "", SpecialAbility.IRON_WALL, 0xFFB9855F, HairStyle.SHORT, 0xFF2A2018, FacialHair.NONE, 0xFF00D2FF, false, 1.0f),
       p("neymar", "Neymar Jr", "NEYMAR", "Brazil", "BR", Position.FWD, 10, 89, 87, 86, 88, 95, 34, 65, 68, "psg", "brazil", SpecialAbility.TORNADO_VOLLEY, 0xFFC79066, HairStyle.SPIKY, 0xFF33261E, FacialHair.GOATEE, 0xFFFF3358, false, 1.02f),
 
       // --- MANCHESTER CITY ---

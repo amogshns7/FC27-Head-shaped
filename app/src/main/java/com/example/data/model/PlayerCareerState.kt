@@ -24,6 +24,7 @@ data class PlayerCareerState(
   val preferredFoot: String = "Right",
   val archetype: String = "Finisher",
   val faceStyle: String = "Classic",
+  val hairstyle: String = "Short",
   val form: Int = 70,
   val morale: Int = 75,
   val fitness: Int = 95,

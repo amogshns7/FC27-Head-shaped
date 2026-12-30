@@ -281,7 +281,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
   }
   fun createPlayerCareer(
     name: String, nation: String, position: String, clubId: String,
-    shirtNumber: Int, heightCm: Int, weightKg: Int, preferredFoot: String, archetype: String, faceStyle: String,
+    shirtNumber: Int, heightCm: Int, weightKg: Int, preferredFoot: String, archetype: String, faceStyle: String, hairstyle: String,
   ) {
     val basePace = when (archetype) { "Speedster" -> 74; "Defender" -> 58; else -> if (position == "FWD") 70 else 64 }
     val baseShooting = when (archetype) { "Finisher" -> 74; "Playmaker" -> 62; "Defender" -> 54; else -> if (position == "FWD") 70 else 62 }
@@ -292,7 +292,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
       pace = basePace, shooting = baseShooting, passing = basePassing,
       age = 17, shirtNumber = shirtNumber.coerceIn(1, 99),
       heightCm = heightCm.coerceIn(150, 210), weightKg = weightKg.coerceIn(45, 120),
-      preferredFoot = preferredFoot, archetype = archetype, faceStyle = faceStyle,
+      preferredFoot = preferredFoot, archetype = archetype, faceStyle = faceStyle, hairstyle = hairstyle,
     )
     _playerCareerState.value = state
     viewModelScope.launch { repository.savePlayerCareer(state); showToast("Player career started at ${TeamCatalog.getById(clubId).name}") }
@@ -340,6 +340,10 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
       leaguePoints = pc.leaguePoints + points,
       leaguePosition = (11 - ((pc.leaguePoints + points) / 3)).coerceIn(1, 20),
       trainingPoints = if (finished) 3 else pc.trainingPoints,
+      transferOffers = if (finished && pc.managerTrust >= 50) {
+        TeamCatalog.clubs.filter { !it.isNational && it.id != pc.clubId && it.ovr >= TeamCatalog.getById(pc.clubId).ovr + 3 }
+          .sortedBy { it.ovr }.take(4).map { "Offer from ${it.name}" }
+      } else pc.transferOffers,
       age = if (finished) pc.age + 1 else pc.age,
       season = if (finished) pc.season + 1 else pc.season,
       lastMatchSummary = "Week ${pc.calendarWeek}: ${TeamCatalog.getById(pc.clubId).name} ${teamGoals}–${opponentGoals} ${opponentName}. ${if (points == 3) "Victory" else if (points == 1) "Draw" else "Defeat"} • +${points} league points.",
