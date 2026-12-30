@@ -40,6 +40,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -101,6 +103,7 @@ fun MainMenuScreen(
   onSettings: () -> Unit,
   onTrophyRoom: () -> Unit,
 ) {
+  val showOnlineDialog = remember { mutableStateOf(false) }
   val previewPainter = if (LocalInspectionMode.current) painterResource(R.drawable.img_menu_hero_1798575733968) else null
   val heroTeam = TeamCatalog.getById("real_madrid")
   val heroPlayer = PlayerCatalog.getById("mbappe")
@@ -118,6 +121,7 @@ fun MainMenuScreen(
       MenuModeItem("mode_worldcup", "WORLD CUP", "16 National Teams", Icons.Filled.Public, Color(0xFFFFD54F), "INTL", onWorldCup),
       MenuModeItem("mode_training", "TRAINING MODE", "Drills, Targets & PKs", Icons.Filled.FitnessCenter, Color(0xFF38BDF8), "5 DRILLS", onTraining),
       MenuModeItem("mode_custom", "CUSTOM MATCH", "Physics & Rules Lab", Icons.Filled.Tune, GoalCrimson, "SANDBOX", onCustomMatch),
+      MenuModeItem("mode_online", "ONLINE 1v1", "Play from different networks", Icons.Filled.Public, ChampionsCyan, "ONLINE", { showOnlineDialog.value = true }),
       MenuModeItem("mode_settings", "SETTINGS", "Audio, Controls & Saves", Icons.Filled.Settings, Color(0xFF94A3B8), null, onSettings),
     )
 
@@ -285,6 +289,7 @@ fun MainMenuScreen(
         }
       }
     }
+    if (showOnlineDialog.value) OnlineMatchDialog(onDismiss = { showOnlineDialog.value = false })
   }
 }
 
