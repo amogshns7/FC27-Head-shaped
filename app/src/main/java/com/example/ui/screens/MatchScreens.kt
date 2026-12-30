@@ -69,6 +69,9 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.R
 import com.example.audio.SoundEngine
+import com.example.multiplayer.OnlineMatchService
+import com.example.multiplayer.OnlineRoom
+import org.json.JSONObject
 import com.example.data.catalog.PlayerCatalog
 import com.example.data.catalog.StadiumCatalog
 import com.example.data.catalog.TeamCatalog
@@ -100,6 +103,7 @@ import com.example.ui.theme.StadiumCard
 import com.example.ui.theme.StadiumCardHigh
 import com.example.ui.theme.TrophyGold
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 
 @Composable
 fun PreMatchScreen(
@@ -201,6 +205,7 @@ fun MatchPlayScreen(
   config: MatchConfig,
   controlsScale: Float,
   soundEngine: SoundEngine,
+  onlineRoom: OnlineRoom? = null,
   onMatchFinished: (MatchStats) -> Unit,
   onExitMatch: () -> Unit,
 ) {
@@ -217,6 +222,35 @@ fun MatchPlayScreen(
   val shootTapQueued = remember { AtomicBoolean(false) }
   val specialQueued = remember { AtomicBoolean(false) }
   val switchQueued = remember { AtomicBoolean(false) }
+  val remoteInput = remember { AtomicReference<ControlInput?>(null) }
+  var onlineStatus by remember(onlineRoom?.channelId) { mutableStateOf("Connecting to opponent…") }
+  val onlineService = remember(onlineRoom?.channelId) {
+    if (onlineRoom == null) null else OnlineMatchService()
+  }
+  androidx.compose.runtime.DisposableEffect(onlineService, onlineRoom) {
+    if (onlineService != null && onlineRoom != null) {
+      onlineService.listener = object : OnlineMatchService.Listener {
+        override fun onStatus(text: String) { onlineStatus = text }
+        override fun onPeerConnected() { onlineStatus = "Opponent connected • LIVE" }
+        override fun onPeerMessage(payload: JSONObject) {
+          if (payload.optString("type") == "control") {
+            remoteInput.set(ControlInput(
+              left = payload.optBoolean("left"),
+              right = payload.optBoolean("right"),
+              jump = payload.optBoolean("jump"),
+              shootHeld = payload.optBoolean("shootHeld"),
+              shootTriggered = payload.optBoolean("shootTriggered"),
+              specialTriggered = payload.optBoolean("specialTriggered"),
+              switchPlayerTriggered = payload.optBoolean("switchPlayerTriggered"),
+            ))
+          }
+        }
+        override fun onError(text: String) { onlineStatus = "Network: $text" }
+      }
+      onlineService.connect(onlineRoom)
+    }
+    onDispose { onlineService?.close() }
+  }
 
   val engine =
     remember(config) {
@@ -249,8 +283,9 @@ fun MatchPlayScreen(
   }
 
   // Smooth 60fps simulation loop tied to display refresh
-  LaunchedEffect(engine) {
+  LaunchedEffect(engine, onlineService, onlineRoom) {
     var lastNanos = 0L
+    var lastNetworkSend = 0L
     while (true) {
       withFrameNanos { now ->
         if (lastNanos == 0L) lastNanos = now
@@ -267,7 +302,28 @@ fun MatchPlayScreen(
             specialTriggered = specialQueued.getAndSet(false),
             switchPlayerTriggered = switchQueued.getAndSet(false),
           )
-        engine.update(dt, input)
+        if (onlineService != null && onlineRoom != null && now - lastNetworkSend >= 33_000_000L) {
+          lastNetworkSend = now
+          onlineService.sendPeerMessage(JSONObject()
+            .put("type", "control")
+            .put("left", input.left)
+            .put("right", input.right)
+            .put("jump", input.jump)
+            .put("shootHeld", input.shootHeld)
+            .put("shootTriggered", input.shootTriggered)
+            .put("specialTriggered", input.specialTriggered)
+            .put("switchPlayerTriggered", input.switchPlayerTriggered))
+        }
+        val peerInput = remoteInput.get()
+        val localIsHost = onlineRoom?.role?.equals("host", ignoreCase = true) == true ||
+          onlineRoom?.role?.equals("creator", ignoreCase = true) == true
+        if (onlineService == null || onlineRoom == null) {
+          engine.update(dt, input)
+        } else if (localIsHost) {
+          engine.update(dt, input, peerInput)
+        } else {
+          engine.update(dt, peerInput ?: ControlInput(), input)
+        }
         frameTick = now
         hud = engine.hudSnapshot()
       }
@@ -280,6 +336,11 @@ fun MatchPlayScreen(
   val btnSize = (64f * controlsScale.coerceIn(0.8f, 1.3f)).dp
 
   Box(modifier = Modifier.fillMaxSize().background(PitchVoid)) {
+    if (onlineRoom != null) {
+      Text(onlineStatus, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp)
+        .clip(RoundedCornerShape(8.dp)).background(StadiumCardHigh.copy(alpha = 0.9f)).padding(horizontal = 12.dp, vertical = 6.dp),
+        color = BroadcastWhite, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+    }
     // Full-screen animated 2D Puppet Soccer world
     MatchCanvas(engine = engine, stadium = stadium, frameTick = frameTick, modifier = Modifier.fillMaxSize())
 
