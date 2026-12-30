@@ -32,7 +32,7 @@ import kotlinx.coroutines.launch
 import org.json.JSONObject
 
 @Composable
-fun OnlineMatchDialog(onDismiss: () -> Unit) {
+fun OnlineMatchDialog(onDismiss: () -> Unit, onReady: (OnlineRoom) -> Unit) {
   val service = remember { OnlineMatchService() }
   val scope = rememberCoroutineScope()
   var roomCode by remember { mutableStateOf("") }
@@ -41,13 +41,15 @@ fun OnlineMatchDialog(onDismiss: () -> Unit) {
   var room by remember { mutableStateOf<OnlineRoom?>(null) }
   var connected by remember { mutableStateOf(false) }
   var busy by remember { mutableStateOf(false) }
+  var handedOff by remember { mutableStateOf(false) }
 
   DisposableEffect(service) {
     service.listener = object : OnlineMatchService.Listener {
       override fun onStatus(text: String) { status = text }
       override fun onPeerConnected() {
         connected = true
-        status = "بازیکن دوم وصل شد! ارتباط اینترنتی برقرار است."
+        status = "بازیکن دوم وصل شد! مسابقه در حال شروع است…"
+        if (!handedOff) { handedOff = true; room?.let(onReady) }
       }
       override fun onPeerMessage(payload: JSONObject) {
         status = "پیام از بازیکن مقابل دریافت شد."

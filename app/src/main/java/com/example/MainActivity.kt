@@ -45,6 +45,7 @@ import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.TournamentHubScreen
 import com.example.ui.screens.TrainingHubScreen
 import com.example.ui.screens.TrophyRoomScreen
+import com.example.multiplayer.OnlineRoom
 import com.example.ui.theme.BroadcastWhite
 import com.example.ui.theme.DisplayFontFamily
 import com.example.ui.theme.PitchVoid
@@ -120,6 +121,7 @@ fun PuppetFC27App(vm: GameViewModel = viewModel()) {
             onCustomMatch = { vm.openKickOff(custom = true) },
             onSettings = { vm.navigate(AppRoute.Settings) },
             onTrophyRoom = { vm.navigate(AppRoute.TrophyRoom) },
+            onOnlineMatchReady = { vm.openOnlineMatch(it) },
           )
 
         is AppRoute.KickOffSetup ->
@@ -139,6 +141,16 @@ fun PuppetFC27App(vm: GameViewModel = viewModel()) {
             config = pendingConfig,
             onBack = { vm.popBack() },
             onKickOff = { vm.startMatchNow() },
+          )
+
+        is AppRoute.OnlineMatch ->
+          MatchPlayScreen(
+            config = pendingConfig,
+            controlsScale = settings.controlsScale,
+            soundEngine = vm.soundEngine,
+            onlineRoom = route.room,
+            onMatchFinished = { stats -> vm.handleMatchFinished(stats) },
+            onExitMatch = { vm.returnHome() },
           )
 
         AppRoute.PlayingMatch ->

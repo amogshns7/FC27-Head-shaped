@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.audio.SoundEngine
+import com.example.multiplayer.OnlineRoom
 import com.example.data.GameRepository
 import com.example.data.catalog.PlayerCatalog
 import com.example.data.catalog.StadiumCatalog
@@ -53,6 +54,7 @@ sealed class AppRoute {
   data class KickOffSetup(val isCustomMode: Boolean = false) : AppRoute()
   data object PreMatch : AppRoute()
   data object PlayingMatch : AppRoute()
+  data class OnlineMatch(val room: OnlineRoom) : AppRoute()
   data class FullTimeResult(
     val stats: MatchStats,
     val xpGained: Int,
@@ -154,6 +156,31 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
   }
 
   // --- Kick Off / Custom Match ---
+  fun openOnlineMatch(room: OnlineRoom) {
+    val s = settings.value
+    val home = TeamCatalog.getById("real_madrid")
+    val away = TeamCatalog.getById("barcelona")
+    _pendingMatchConfig.value = MatchConfig(
+      mode = MatchModeContext.KICK_OFF,
+      modeTitle = "ONLINE 1V1",
+      homeTeamId = home.id,
+      awayTeamId = away.id,
+      homeKitType = KitType.HOME,
+      awayKitType = KitType.AWAY,
+      homeStrikerId = TeamCatalog.defaultStriker(home).id,
+      homeKeeperId = TeamCatalog.defaultKeeper(home).id,
+      homeSubId = TeamCatalog.defaultSub(home).id,
+      awayStrikerId = TeamCatalog.defaultStriker(away).id,
+      awayKeeperId = TeamCatalog.defaultKeeper(away).id,
+      stadiumId = home.defaultStadiumId,
+      durationSec = s.defaultDurationSec,
+      difficulty = runCatching { Difficulty.valueOf(s.defaultDifficulty) }.getOrDefault(Difficulty.PRO),
+      weather = runCatching { Weather.valueOf(s.defaultWeather) }.getOrDefault(Weather.NIGHT),
+      format = MatchFormat.TWO_V_TWO,
+    )
+    navigate(AppRoute.OnlineMatch(room))
+  }
+
   fun openKickOff(custom: Boolean) {
     val s = settings.value
     val home = TeamCatalog.getById("real_madrid")
