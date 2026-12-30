@@ -102,7 +102,6 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
       repository.settingsFlow.collect { s ->
         soundEngine.sfxEnabled = s.sfxEnabled
         soundEngine.crowdEnabled = s.crowdEnabled
-        soundEngine.commentaryEnabled = s.commentaryEnabled
         soundEngine.hapticsEnabled = s.hapticsEnabled
         soundEngine.sfxVolume = s.sfxVolume
       }
