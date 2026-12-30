@@ -30,7 +30,7 @@ import com.example.ui.theme.*
 fun PlayerCareerScreen(
   career: PlayerCareerState?,
   onBack: () -> Unit,
-  onCreate: (String, String, String, String, Int, Int, Int, String, String, String) -> Unit,
+  onCreate: (String, String, String, String, Int, Int, Int, String, String, String, String) -> Unit,
   onPlayMatch: () -> Unit,
   onSimSeasonMatch: () -> Unit,
   onTrain: () -> Unit,
@@ -39,7 +39,8 @@ fun PlayerCareerScreen(
   var name by remember { mutableStateOf("") }
   var nation by remember { mutableStateOf("Germany") }
   var position by remember { mutableStateOf("FWD") }
-  var clubId by remember { mutableStateOf("real_madrid") }
+  var clubId by remember { mutableStateOf("") }
+  var hairstyle by remember { mutableStateOf("Short") }
   var shirt by remember { mutableStateOf("9") }
   var height by remember { mutableStateOf("178") }
   var weight by remember { mutableStateOf("72") }
@@ -71,18 +72,21 @@ fun PlayerCareerScreen(
         }
         Text("PREFERRED FOOT", color = BroadcastMuted, fontSize = 11.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("Right", "Left").forEach { f -> FilterChip(selected = foot == f, onClick = { foot = f }, label = { Text(f) }) } }
+        Text("HAIRSTYLE", color = BroadcastMuted, fontSize = 11.sp)
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("Short", "Long Wavy", "Curly", "Braids", "Fade", "Long Straight").forEach { h -> FilterChip(selected = hairstyle == h, onClick = { hairstyle = h }, label = { Text(h) }) } }
         Text("FACE PRESET", color = BroadcastMuted, fontSize = 11.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("Classic", "Young", "Athletic", "Creative").forEach { f -> FilterChip(selected = face == f, onClick = { face = f }, label = { Text(f) }) } }
-        Text("CHOOSE YOUR FIRST CLUB", color = PitchVolt, fontWeight = FontWeight.Black)
-        TeamCatalog.clubs.filter { !it.isNational }.sortedWith(compareBy({ it.league }, { it.name })).forEach { team ->
+        Text("FOUR CLUBS WANT TO SIGN YOU", color = PitchVolt, fontWeight = FontWeight.Black)
+        Text("Your first contract starts at a smaller club. Prove yourself to earn bigger offers.", color = BroadcastMuted, fontSize = 12.sp)
+        TeamCatalog.clubs.filter { !it.isNational }.sortedBy { it.ovr }.take(4).forEach { team ->
           Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (clubId == team.id) PitchVolt.copy(alpha = .16f) else StadiumCard).border(1.dp, if (clubId == team.id) PitchVolt else StadiumBorder, RoundedCornerShape(10.dp)).clickable { clubId = team.id }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
             TeamCrest(team, size = 38.dp); Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) { Text(team.name, color = BroadcastWhite, fontWeight = FontWeight.Bold); Text("${team.league} • ${team.country}", color = BroadcastMuted, fontSize = 11.sp) }
+            Column(Modifier.weight(1f)) { Text(team.name, color = BroadcastWhite, fontWeight = FontWeight.Bold); Text("FIRST CONTRACT • ${team.league} • ${team.country}", color = BroadcastMuted, fontSize = 10.sp) }
             Text("OVR ${team.ovr}", color = PitchVolt, fontWeight = FontWeight.Bold)
           }
         }
-        FcPrimaryButton("START CAREER • AGE 17", {
-          onCreate(name, nation, position, clubId, shirt.toIntOrNull() ?: 9, height.toIntOrNull() ?: 178, weight.toIntOrNull() ?: 72, foot, archetype, face)
+        FcPrimaryButton(if (clubId.isBlank()) "SELECT ONE OF THE FOUR OFFERS" else "ACCEPT OFFER • AGE 17", {
+          if (clubId.isNotBlank()) onCreate(name, nation, position, clubId, shirt.toIntOrNull() ?: 9, height.toIntOrNull() ?: 178, weight.toIntOrNull() ?: 72, foot, archetype, face, hairstyle)
         }, Modifier.fillMaxWidth(), icon = Icons.Filled.PlayArrow)
       }
     } else {
@@ -97,7 +101,7 @@ fun PlayerCareerScreen(
               Text(career.playerName, color = BroadcastWhite, fontFamily = DisplayFontFamily, fontWeight = FontWeight.Black, fontSize = 22.sp)
               Text("${career.position} • ${career.nationality} • ${club.name}", color = BroadcastMuted)
               Text("AGE ${career.age}  •  #${career.shirtNumber}  •  ${career.archetype}", color = PitchVolt, fontWeight = FontWeight.Bold)
-              Text("${career.heightCm} cm • ${career.weightKg} kg • ${career.preferredFoot} foot", color = BroadcastMuted, fontSize = 11.sp)
+              Text("${career.heightCm} cm • ${career.weightKg} kg • ${career.preferredFoot} foot • ${career.hairstyle}", color = BroadcastMuted, fontSize = 11.sp)
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) { Text(career.overall.toString(), color = PitchVolt, fontSize = 30.sp, fontWeight = FontWeight.Black); Text("OVR", color = BroadcastMuted, fontSize = 10.sp) }
           }
