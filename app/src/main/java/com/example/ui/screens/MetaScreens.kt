@@ -282,7 +282,7 @@ fun SettingsScreen(
   ) {
     BroadcastTopBar(
       title = "Settings",
-      subtitle = "Audio, commentary, touch controls & saved data",
+      subtitle = "Audio, touch controls & saved data",
       onBack = onBack,
     )
 
@@ -295,7 +295,6 @@ fun SettingsScreen(
         Text("AUDIO & ATMOSPHERE", fontFamily = DisplayFontFamily, fontWeight = FontWeight.Black, fontSize = 17.sp, color = PitchVolt)
         ToggleRow("Sound Effects (Kicks & Whistle)", settings.sfxEnabled) { v -> onUpdate { it.copy(sfxEnabled = v) } }
         ToggleRow("Stadium Crowd & Goal Roar", settings.crowdEnabled) { v -> onUpdate { it.copy(crowdEnabled = v) } }
-        ToggleRow("Voice Commentary (TTS)", settings.commentaryEnabled) { v -> onUpdate { it.copy(commentaryEnabled = v) } }
         ToggleRow("Haptic Vibration Feedback", settings.hapticsEnabled) { v -> onUpdate { it.copy(hapticsEnabled = v) } }
         Column {
           Text("Master SFX Volume: ${(settings.sfxVolume * 100).toInt()}%", fontFamily = MonoFontFamily, fontSize = 11.sp, color = BroadcastSilver)
