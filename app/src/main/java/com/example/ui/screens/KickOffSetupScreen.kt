@@ -88,6 +88,7 @@ fun KickOffSetupScreen(
 ) {
   var selectedTab by remember { mutableIntStateOf(0) } // 0=Teams, 1=Lineup, 2=Stadium & Rules
   var showNationalTeams by remember { mutableIntStateOf(0) } // 0=Clubs, 1=National
+  var selectedLeague by remember { mutableStateOf(homeTeam.league) }
   var pickingHomeTeam by remember { mutableIntStateOf(1) } // 1=Home, 0=Away
 
   val homeTeam = TeamCatalog.getById(config.homeTeamId)
@@ -243,11 +244,20 @@ fun KickOffSetupScreen(
           // Right: Club / National Teams List
           Column(modifier = Modifier.weight(0.58f).fillMaxHeight()) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-              FcChip("CLUBS (${TeamCatalog.clubs.size})", showNationalTeams == 0, { showNationalTeams = 0 }, PitchVolt)
+              FcChip("CLUB LEAGUES (${TeamCatalog.clubs.size})", showNationalTeams == 0, { showNationalTeams = 0 }, PitchVolt)
               FcChip("NATIONAL (${TeamCatalog.nationalTeams.size})", showNationalTeams == 1, { showNationalTeams = 1 }, TrophyGold)
             }
             Spacer(Modifier.height(6.dp))
-            val list = (if (showNationalTeams == 0) TeamCatalog.clubs else TeamCatalog.nationalTeams).sortedWith(compareBy({ it.league }, { it.name }))
+            if (showNationalTeams == 0) {
+              val leagues = TeamCatalog.clubs.map { it.league }.distinct().sorted()
+              LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                items(leagues) { league ->
+                  FcChip("$league • ${TeamCatalog.clubs.count { it.league == league }}", selectedLeague == league, { selectedLeague = league }, PitchVolt)
+                }
+              }
+            }
+            Spacer(Modifier.height(6.dp))
+            val list = (if (showNationalTeams == 0) TeamCatalog.clubs.filter { it.league == selectedLeague } else TeamCatalog.nationalTeams).sortedBy { it.name }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
               items(list, key = { it.id }) { team ->
                 val isSelected = if (pickingHomeTeam == 1) config.homeTeamId == team.id else config.awayTeamId == team.id
