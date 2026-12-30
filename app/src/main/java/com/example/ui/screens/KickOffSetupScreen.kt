@@ -88,10 +88,10 @@ fun KickOffSetupScreen(
 ) {
   var selectedTab by remember { mutableIntStateOf(0) } // 0=Teams, 1=Lineup, 2=Stadium & Rules
   var showNationalTeams by remember { mutableIntStateOf(0) } // 0=Clubs, 1=National
-  var selectedLeague by remember { mutableStateOf(homeTeam.league) }
   var pickingHomeTeam by remember { mutableIntStateOf(1) } // 1=Home, 0=Away
 
   val homeTeam = TeamCatalog.getById(config.homeTeamId)
+  var selectedLeague by remember { mutableStateOf(homeTeam.league) }
   val awayTeam = TeamCatalog.getById(config.awayTeamId)
   val stadium = StadiumCatalog.getById(config.stadiumId)
   val tabs = listOf("TEAMS & KITS", "LINEUP", if (isCustomMode) "RULES & PHYSICS" else "STADIUM & RULES")
@@ -244,7 +244,7 @@ fun KickOffSetupScreen(
           // Right: Club / National Teams List
           Column(modifier = Modifier.weight(0.58f).fillMaxHeight()) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-              FcChip("CLUB LEAGUES (${TeamCatalog.clubs.size})", showNationalTeams == 0, { showNationalTeams = 0 }, PitchVolt)
+              FcChip("10 LEAGUES", showNationalTeams == 0, { showNationalTeams = 0 }, PitchVolt)
               FcChip("NATIONAL (${TeamCatalog.nationalTeams.size})", showNationalTeams == 1, { showNationalTeams = 1 }, TrophyGold)
             }
             Spacer(Modifier.height(6.dp))
