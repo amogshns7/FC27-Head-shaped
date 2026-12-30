@@ -60,6 +60,7 @@ import coil.compose.AsyncImage
 import com.example.R
 import com.example.data.catalog.PlayerCatalog
 import com.example.data.catalog.TeamCatalog
+import com.example.multiplayer.OnlineRoom
 import com.example.data.db.PlayerProfileEntity
 import com.example.data.model.CompetitionType
 import com.example.ui.components.CoinBadge
@@ -102,6 +103,7 @@ fun MainMenuScreen(
   onCustomMatch: () -> Unit,
   onSettings: () -> Unit,
   onTrophyRoom: () -> Unit,
+  onOnlineMatchReady: (OnlineRoom) -> Unit,
 ) {
   val showOnlineDialog = remember { mutableStateOf(false) }
   val previewPainter = if (LocalInspectionMode.current) painterResource(R.drawable.img_menu_hero_1798575733968) else null
@@ -289,7 +291,10 @@ fun MainMenuScreen(
         }
       }
     }
-    if (showOnlineDialog.value) OnlineMatchDialog(onDismiss = { showOnlineDialog.value = false })
+    if (showOnlineDialog.value) OnlineMatchDialog(
+      onDismiss = { showOnlineDialog.value = false },
+      onReady = { room -> showOnlineDialog.value = false; onOnlineMatchReady(room) },
+    )
   }
 }
 
