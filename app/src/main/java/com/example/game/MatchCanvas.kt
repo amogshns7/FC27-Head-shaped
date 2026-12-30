@@ -93,7 +93,7 @@ fun MatchCanvas(
         drawReferee(engine.ball.x, t, celebrating = engine.phase == MatchPhase.GOAL_CELEBRATION)
 
         // Detailed striped grass pitch & chalk markings
-        drawPitch(stadium, engine.config.weather)
+        drawPitch(stadium, engine.config.weather, t)
 
         // Back net halves (drawn behind players/ball)
         drawGoalBackNet(isLeft = true, topY = engine.goalTopY, ripple = engine.leftNetRipple, t = t)
@@ -291,7 +291,7 @@ private fun DrawScope.drawReferee(ballX: Float, t: Float, celebrating: Boolean) 
   drawLine(Color(0xFFB8FF2C), Offset(refX + 5f, refY - 14f), Offset(refX + 12f, refY - 16f + armWave), 3f, StrokeCap.Round)
 }
 
-private fun DrawScope.drawPitch(stadium: Stadium, weather: Weather) {
+private fun DrawScope.drawPitch(stadium: Stadium, weather: Weather, t: Float) {
   val turfTop = 418f
   val turfH = PitchWorld.HEIGHT - turfTop
   val grassL = if (weather == Weather.SNOW) Color(0xFF478A6A) else Color(stadium.grassLightHex)
@@ -308,6 +308,28 @@ private fun DrawScope.drawPitch(stadium: Stadium, weather: Weather) {
     )
   }
 
+  // Soft directional lighting and subtle turf texture add depth without heavy assets.
+  drawRect(
+    brush = Brush.verticalGradient(
+      colors = listOf(Color.White.copy(alpha = 0.075f), Color.Transparent, Color.Black.copy(alpha = 0.16f)),
+      startY = turfTop,
+      endY = PitchWorld.HEIGHT,
+    ),
+    topLeft = Offset.Zero,
+    size = Size(PitchWorld.WIDTH, PitchWorld.HEIGHT),
+  )
+  for (i in 0 until 84) {
+    val x = (i * 47f) % PitchWorld.WIDTH
+    val y = turfTop + ((i * 31f) % turfH)
+    val alpha = 0.035f + (i % 3) * 0.012f
+    drawLine(
+      color = Color.White.copy(alpha = alpha),
+      start = Offset(x, y),
+      end = Offset(x + 18f, y - 2f),
+      strokeWidth = 1.1f,
+    )
+  }
+
   // Deep grass apron below play line
   drawRect(
     brush = Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0f), Color.Black.copy(alpha = 0.48f))),
@@ -315,22 +337,30 @@ private fun DrawScope.drawPitch(stadium: Stadium, weather: Weather) {
     size = Size(PitchWorld.WIDTH, PitchWorld.HEIGHT - PitchWorld.GROUND_Y + 10f),
   )
 
-  // Crisp chalk markings
-  val chalk = Color.White.copy(alpha = 0.85f)
+  // Full, crisp pitch geometry with soft painted edges.
+  val chalk = Color.White.copy(alpha = 0.82f)
+  val midX = PitchWorld.WIDTH / 2f
   drawLine(chalk, Offset(0f, PitchWorld.GROUND_Y), Offset(PitchWorld.WIDTH, PitchWorld.GROUND_Y), 3.2f)
-  drawLine(chalk, Offset(PitchWorld.WIDTH / 2f, turfTop + 4f), Offset(PitchWorld.WIDTH / 2f, PitchWorld.HEIGHT), 2.5f)
-  // Center spot & oval
-  drawOval(chalk, Offset(PitchWorld.WIDTH / 2f - 54f, PitchWorld.GROUND_Y - 12f), Size(108f, 24f), style = Stroke(2.4f))
-  drawCircle(chalk, 5f, Offset(PitchWorld.WIDTH / 2f, PitchWorld.GROUND_Y))
-  // Goal line ticks
+  drawLine(chalk, Offset(midX, turfTop + 4f), Offset(midX, PitchWorld.HEIGHT), 2.5f)
+  drawOval(chalk, Offset(midX - 54f, PitchWorld.GROUND_Y - 12f), Size(108f, 24f), style = Stroke(2.4f))
+  drawCircle(chalk, 5f, Offset(midX, PitchWorld.GROUND_Y))
+
+  // Penalty areas and six-yard boxes, scaled to the game's side-on pitch.
+  val boxTop = turfTop + 5f
+  val boxBottom = PitchWorld.GROUND_Y
+  drawRect(chalk, Offset(0f, boxTop), Size(214f, boxBottom - boxTop), style = Stroke(2.5f))
+  drawRect(chalk, Offset(0f, boxTop + 42f), Size(92f, boxBottom - boxTop - 42f), style = Stroke(2.2f))
+  drawRect(chalk, Offset(PitchWorld.WIDTH - 214f, boxTop), Size(214f, boxBottom - boxTop), style = Stroke(2.5f))
+  drawRect(chalk, Offset(PitchWorld.WIDTH - 92f, boxTop + 42f), Size(92f, boxBottom - boxTop - 42f), style = Stroke(2.2f))
+
+  // Goal-line ticks and penalty marks.
   drawLine(chalk, Offset(PitchWorld.LEFT_POST_X, turfTop + 6f), Offset(PitchWorld.LEFT_POST_X, PitchWorld.GROUND_Y + 18f), 3f)
   drawLine(chalk, Offset(PitchWorld.RIGHT_POST_X, turfTop + 6f), Offset(PitchWorld.RIGHT_POST_X, PitchWorld.GROUND_Y + 18f), 3f)
-  // Penalty spots
   drawCircle(chalk, 4f, Offset(290f, PitchWorld.GROUND_Y))
   drawCircle(chalk, 4f, Offset(710f, PitchWorld.GROUND_Y))
 
-  // Fluttering corner flags
-  val sway = sin(System.currentTimeMillis() / 210f) * 6f
+  // Fluttering corner flags follow the same frame clock as the match.
+  val sway = sin(t * 4.75f) * 6f
   drawCornerFlag(PitchWorld.LEFT_POST_X - 4f, PitchWorld.GROUND_Y, sway, Color(stadium.accentHex))
   drawCornerFlag(PitchWorld.RIGHT_POST_X + 4f, PitchWorld.GROUND_Y, -sway, Color(stadium.accentHex))
 }
