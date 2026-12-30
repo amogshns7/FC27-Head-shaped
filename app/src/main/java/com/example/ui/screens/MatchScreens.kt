@@ -71,6 +71,7 @@ import com.example.R
 import com.example.audio.SoundEngine
 import com.example.multiplayer.OnlineMatchService
 import com.example.multiplayer.OnlineRoom
+import com.example.multiplayer.RemoteControlBuffer
 import org.json.JSONObject
 import com.example.data.catalog.PlayerCatalog
 import com.example.data.catalog.StadiumCatalog
@@ -103,7 +104,7 @@ import com.example.ui.theme.StadiumCard
 import com.example.ui.theme.StadiumCardHigh
 import com.example.ui.theme.TrophyGold
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicReference
+import java.util.concurrent.atomic.AtomicLong
 
 @Composable
 fun PreMatchScreen(
@@ -222,7 +223,8 @@ fun MatchPlayScreen(
   val shootTapQueued = remember { AtomicBoolean(false) }
   val specialQueued = remember { AtomicBoolean(false) }
   val switchQueued = remember { AtomicBoolean(false) }
-  val remoteInput = remember { AtomicReference<ControlInput?>(null) }
+  val remoteInput = remember { RemoteControlBuffer() }
+  val outgoingSequence = remember { AtomicLong(0L) }
   var onlineStatus by remember(onlineRoom?.channelId) { mutableStateOf("Connecting to opponent…") }
   val onlineService = remember(onlineRoom?.channelId) {
     if (onlineRoom == null) null else OnlineMatchService()
@@ -234,15 +236,19 @@ fun MatchPlayScreen(
         override fun onPeerConnected() { onlineStatus = "Opponent connected • LIVE" }
         override fun onPeerMessage(payload: JSONObject) {
           if (payload.optString("type") == "control") {
-            remoteInput.set(ControlInput(
-              left = payload.optBoolean("left"),
-              right = payload.optBoolean("right"),
-              jump = payload.optBoolean("jump"),
-              shootHeld = payload.optBoolean("shootHeld"),
-              shootTriggered = payload.optBoolean("shootTriggered"),
-              specialTriggered = payload.optBoolean("specialTriggered"),
-              switchPlayerTriggered = payload.optBoolean("switchPlayerTriggered"),
-            ))
+            remoteInput.offer(
+              sequence = payload.optLong("seq", -1L),
+              input = ControlInput(
+                left = payload.optBoolean("left"),
+                right = payload.optBoolean("right"),
+                jump = payload.optBoolean("jump"),
+                shootHeld = payload.optBoolean("shootHeld"),
+                shootTriggered = payload.optBoolean("shootTriggered"),
+                specialTriggered = payload.optBoolean("specialTriggered"),
+                switchPlayerTriggered = payload.optBoolean("switchPlayerTriggered"),
+              ),
+              receivedAtNanos = System.nanoTime(),
+            )
           }
         }
         override fun onError(text: String) { onlineStatus = "Network: $text" }
@@ -256,6 +262,7 @@ fun MatchPlayScreen(
     remember(config) {
       MatchEngine(
         config = config,
+        randomSeed = onlineRoom?.roomCode?.toLongOrNull() ?: onlineRoom?.roomCode?.hashCode()?.toLong(),
         callbacks =
           object : MatchEventCallbacks {
             override fun onKick(power: Float) = soundEngine.playKick(power)
@@ -306,6 +313,7 @@ fun MatchPlayScreen(
           lastNetworkSend = now
           onlineService.sendPeerMessage(JSONObject()
             .put("type", "control")
+            .put("seq", outgoingSequence.incrementAndGet())
             .put("left", input.left)
             .put("right", input.right)
             .put("jump", input.jump)
@@ -314,7 +322,7 @@ fun MatchPlayScreen(
             .put("specialTriggered", input.specialTriggered)
             .put("switchPlayerTriggered", input.switchPlayerTriggered))
         }
-        val peerInput = remoteInput.get()
+        val peerInput = remoteInput.consume(now)
         val localIsHost = onlineRoom?.role?.equals("host", ignoreCase = true) == true ||
           onlineRoom?.role?.equals("creator", ignoreCase = true) == true
         if (onlineService == null || onlineRoom == null) {
@@ -322,7 +330,7 @@ fun MatchPlayScreen(
         } else if (localIsHost) {
           engine.update(dt, input, peerInput)
         } else {
-          engine.update(dt, peerInput ?: ControlInput(), input)
+          engine.update(dt, peerInput, input)
         }
         frameTick = now
         hud = engine.hudSnapshot()

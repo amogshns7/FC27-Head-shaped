@@ -170,6 +170,7 @@ interface MatchEventCallbacks {
 class MatchEngine(
   val config: MatchConfig,
   private val callbacks: MatchEventCallbacks,
+  randomSeed: Long? = null,
 ) {
   val homeTeam: Team = TeamCatalog.getById(config.homeTeamId)
   val awayTeam: Team = TeamCatalog.getById(config.awayTeamId)
@@ -243,7 +244,7 @@ class MatchEngine(
   private val speedBoost: Float
     get() = config.speedScale * if (config.rule == MatchRule.SUPER_SPEED) 1.28f else 1.0f
 
-  private val rng = Random(System.currentTimeMillis())
+  private val rng = Random(randomSeed ?: System.currentTimeMillis())
 
   init {
     val hStriker =
