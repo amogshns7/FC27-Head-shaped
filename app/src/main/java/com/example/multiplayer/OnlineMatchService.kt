@@ -1,5 +1,7 @@
 package com.example.multiplayer
 
+import android.os.Handler
+import android.os.Looper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -8,7 +10,6 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
-import okio.ByteString
 import org.json.JSONObject
 import java.net.URLEncoder
 import java.util.concurrent.TimeUnit
@@ -39,6 +40,14 @@ class OnlineMatchService {
   @Volatile private var joined = false
   @Volatile private var peerReady = false
   private var joinRef = "1"
+  private val heartbeatHandler = Handler(Looper.getMainLooper())
+  private val heartbeat = object : Runnable {
+    override fun run() {
+      socket?.send(JSONObject().put("topic", "phoenix").put("event", "heartbeat")
+        .put("payload", JSONObject()).put("ref", refs.getAndIncrement().toString()).toString())
+      heartbeatHandler.postDelayed(this, 25_000L)
+    }
+  }
   @Volatile private var activeTopic = ""
 
   suspend fun createRoom(): OnlineRoom = requestRoom("create", null)
@@ -77,6 +86,8 @@ class OnlineMatchService {
       .build()
     socket = http.newWebSocket(request, object : WebSocketListener() {
       override fun onOpen(webSocket: WebSocket, response: okhttp3.Response) {
+        heartbeatHandler.removeCallbacks(heartbeat)
+        heartbeatHandler.postDelayed(heartbeat, 25_000L)
         listener?.onStatus("وصل شد؛ در حال ورود به اتاق…")
         val topic = "realtime:fc27:${room.channelId}"
         activeTopic = topic
@@ -164,6 +175,7 @@ class OnlineMatchService {
   }
 
   private fun closeSocket() {
+    heartbeatHandler.removeCallbacks(heartbeat)
     joined = false
     peerReady = false
     socket?.close(1000, "Leaving FC27 room")
