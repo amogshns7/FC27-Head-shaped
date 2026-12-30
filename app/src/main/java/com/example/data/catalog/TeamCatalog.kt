@@ -247,7 +247,21 @@ object TeamCatalog {
         stars = 0,
       ),
 
-    ).let { existing -> existing + additionalClubs(existing) }
+    ).let { raw ->
+      val existing = raw.map { team ->
+        team.copy(
+          league = when (team.country) {
+            "Spain" -> "La Liga"
+            "England" -> "Premier League"
+            "Germany" -> "Bundesliga"
+            "France" -> "Ligue 1"
+            "Italy" -> "Serie A"
+            else -> team.league
+          }
+        )
+      }
+      existing + additionalClubs(existing)
+    }
 
   private data class ClubSpec(val id: String, val name: String, val country: String, val league: String)
 
