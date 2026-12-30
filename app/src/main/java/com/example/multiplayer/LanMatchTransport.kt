@@ -44,9 +44,9 @@ class LanMatchTransport(context: Context) : AutoCloseable {
         val serverSocket = ServerSocket(0)
         server = serverSocket
         val info = NsdServiceInfo().apply {
-          serviceName = serviceName.take(50)
-          serviceType = SERVICE_TYPE
-          port = serverSocket.localPort
+          setServiceName(serviceName.take(50))
+          setServiceType(SERVICE_TYPE)
+          setPort(serverSocket.localPort)
         }
         val regListener = object : NsdManager.RegistrationListener {
             override fun onServiceRegistered(serviceInfo: NsdServiceInfo) { }
