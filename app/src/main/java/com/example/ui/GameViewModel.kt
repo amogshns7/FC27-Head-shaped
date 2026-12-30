@@ -59,6 +59,7 @@ sealed class AppRoute {
   data object TrainingHub : AppRoute()
   data object TrophyRoom : AppRoute()
   data object Settings : AppRoute()
+  data object Store : AppRoute()
 }
 
 class GameViewModel(application: Application) : AndroidViewModel(application) {
@@ -133,6 +134,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     soundEngine.playUiClick()
     _routeStack.value = listOf(AppRoute.MainMenu)
   }
+
+  fun openStore() = navigate(AppRoute.Store)
 
   fun clearToast() {
     _toastMessage.value = null

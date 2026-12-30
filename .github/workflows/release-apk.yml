@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - feature/12-language-no-commentary
+      - feature/bazaar-online-store
 
 permissions:
   contents: read

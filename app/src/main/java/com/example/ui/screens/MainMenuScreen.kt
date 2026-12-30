@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.MilitaryTech
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.TableChart
@@ -100,6 +101,7 @@ fun MainMenuScreen(
   onCustomMatch: () -> Unit,
   onSettings: () -> Unit,
   onTrophyRoom: () -> Unit,
+  onStore: () -> Unit,
 ) {
   val context = LocalContext.current
   fun tr(key: String, fallback: String) = AppStrings.text(context, key, fallback)
@@ -120,6 +122,7 @@ fun MainMenuScreen(
       MenuModeItem("mode_training", tr("training", "TRAINING MODE"), tr("training_subtitle", "Drills, Targets & PKs"), Icons.Filled.FitnessCenter, Color(0xFF38BDF8), "5 DRILLS", onTraining),
       MenuModeItem("mode_custom", tr("custom_match", "CUSTOM MATCH"), tr("physics_lab", "Physics & Rules Lab"), Icons.Filled.Tune, GoalCrimson, "SANDBOX", onCustomMatch),
       MenuModeItem("mode_settings", tr("settings", "SETTINGS"), tr("audio_controls_saves", "Audio, Controls & Saves"), Icons.Filled.Settings, Color(0xFF94A3B8), null, onSettings),
+      MenuModeItem("mode_store", tr("store", "COIN STORE"), tr("store_subtitle", "Kits, items & online purchases"), Icons.Filled.ShoppingCart, TrophyGold, "ONLINE", onStore),
     )
 
   Box(modifier = Modifier.fillMaxSize().background(PitchVoid)) {
