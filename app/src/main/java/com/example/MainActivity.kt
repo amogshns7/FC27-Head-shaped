@@ -1,6 +1,9 @@
 package com.example
 
 import android.os.Bundle
+import android.content.Context
+import android.content.res.Configuration
+import java.util.Locale
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -53,6 +56,17 @@ import com.example.ui.theme.StadiumCardHigh
 import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
+  override fun attachBaseContext(newBase: Context) {
+    val code = newBase.getSharedPreferences("fc27_preferences", Context.MODE_PRIVATE)
+      .getString("app_language", "en") ?: "en"
+    val locale = Locale.forLanguageTag(code)
+    Locale.setDefault(locale)
+    val config = Configuration(newBase.resources.configuration)
+    config.setLocale(locale)
+    config.setLayoutDirection(locale)
+    super.attachBaseContext(newBase.createConfigurationContext(config))
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
