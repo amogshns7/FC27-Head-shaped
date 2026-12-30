@@ -356,6 +356,7 @@ object TeamCatalog {
     )
     return specs.mapIndexed { index, spec ->
       val template = existing[index % existing.size]
+      val clubOvr = (template.ovr - 12).coerceIn(68, 80)
       template.copy(
         id = spec.id,
         name = spec.name,
@@ -363,7 +364,11 @@ object TeamCatalog {
         country = spec.country,
         league = spec.league,
         isNational = false,
-        budgetM = (template.budgetM * 0.72).toInt(),
+        attack = (template.attack - 12).coerceIn(65, 80),
+        midfield = (template.midfield - 12).coerceIn(65, 80),
+        defense = (template.defense - 12).coerceIn(65, 80),
+        ovr = clubOvr,
+        budgetM = (template.budgetM * 0.48).toInt(),
         rosterIds = when (spec.id) {
           "inter_miami" -> listOf("messi", "de_paul", "casemiro", "german_berterame", "dayne_st_clair")
           "al_nassr" -> listOf("ronaldo", "mane", "joao_felix", "samu_costa")
