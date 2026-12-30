@@ -230,14 +230,9 @@ fun MatchPlayScreen(
             override fun onWhistle() = soundEngine.playWhistle()
             override fun onGoal(isHome: Boolean, scorerName: String, commentary: String) {
               soundEngine.playGoalRoar()
-              soundEngine.speakCommentary(commentary, force = true)
             }
             override fun onSpecial(ability: SpecialAbility) = soundEngine.playSpecial()
-            override fun onCommentary(text: String) {
-              if (text.startsWith("SECOND") || text.startsWith("GOLDEN")) {
-                soundEngine.speakCommentary(text, force = false)
-              }
-            }
+            override fun onCommentary(text: String) = Unit
             override fun onMatchFinished(stats: MatchStats) = onMatchFinished(stats)
           },
       )

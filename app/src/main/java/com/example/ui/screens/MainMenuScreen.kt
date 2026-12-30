@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -59,6 +60,7 @@ import com.example.data.catalog.PlayerCatalog
 import com.example.data.catalog.TeamCatalog
 import com.example.data.db.PlayerProfileEntity
 import com.example.data.model.CompetitionType
+import com.example.ui.AppStrings
 import com.example.ui.components.CoinBadge
 import com.example.ui.components.LevelBadge
 import com.example.ui.components.PuppetPortrait
@@ -99,6 +101,8 @@ fun MainMenuScreen(
   onSettings: () -> Unit,
   onTrophyRoom: () -> Unit,
 ) {
+  val context = LocalContext.current
+  fun tr(key: String, fallback: String) = AppStrings.text(context, key, fallback)
   val previewPainter = if (LocalInspectionMode.current) painterResource(R.drawable.img_menu_hero_1798575733968) else null
   val heroTeam = TeamCatalog.getById("real_madrid")
   val heroPlayer = PlayerCatalog.getById("mbappe")
@@ -107,15 +111,15 @@ fun MainMenuScreen(
 
   val modes =
     listOf(
-      MenuModeItem("mode_kickoff", "KICK OFF", "Quick Match • 1v1 / 2v2", Icons.Filled.SportsSoccer, PitchVolt, "PLAY", onKickOff),
-      MenuModeItem("mode_career", "CAREER MODE", if (hasCareerSave) "Continue Season" else "Manage a Club", Icons.Filled.Work, Color(0xFF4DFF88), if (hasCareerSave) "LIVE" else "NEW", onCareer),
-      MenuModeItem("mode_tournament", "TOURNAMENT", "8 Global Competitions", Icons.Filled.EmojiEvents, TrophyGold, null, onTournament),
-      MenuModeItem("mode_ucl", "CHAMPIONS LEAGUE", "Europe's Elite Cup", Icons.Filled.Star, ChampionsCyan, "UCL", onChampionsLeague),
-      MenuModeItem("mode_league", "LEAGUE MODE", "Full Season Table", Icons.Filled.TableChart, Color(0xFFA78BFA), null, onLeagueMode),
-      MenuModeItem("mode_worldcup", "WORLD CUP", "16 National Teams", Icons.Filled.Public, Color(0xFFFFD54F), "INTL", onWorldCup),
-      MenuModeItem("mode_training", "TRAINING MODE", "Drills, Targets & PKs", Icons.Filled.FitnessCenter, Color(0xFF38BDF8), "5 DRILLS", onTraining),
-      MenuModeItem("mode_custom", "CUSTOM MATCH", "Physics & Rules Lab", Icons.Filled.Tune, GoalCrimson, "SANDBOX", onCustomMatch),
-      MenuModeItem("mode_settings", "SETTINGS", "Audio, Controls & Saves", Icons.Filled.Settings, Color(0xFF94A3B8), null, onSettings),
+      MenuModeItem("mode_kickoff", tr("kick_off", "KICK OFF"), tr("quick_match", "Quick Match • 1v1 / 2v2"), Icons.Filled.SportsSoccer, PitchVolt, "PLAY", onKickOff),
+      MenuModeItem("mode_career", tr("career", "CAREER MODE"), if (hasCareerSave) tr("continue_season", "Continue Season") else tr("manage_club", "Manage a Club"), Icons.Filled.Work, Color(0xFF4DFF88), if (hasCareerSave) "LIVE" else "NEW", onCareer),
+      MenuModeItem("mode_tournament", tr("tournament", "TOURNAMENT"), tr("global_competitions", "8 Global Competitions"), Icons.Filled.EmojiEvents, TrophyGold, null, onTournament),
+      MenuModeItem("mode_ucl", tr("champions_league", "CHAMPIONS LEAGUE"), tr("elite_cup", "Europe's Elite Cup"), Icons.Filled.Star, ChampionsCyan, "UCL", onChampionsLeague),
+      MenuModeItem("mode_league", tr("league_mode", "LEAGUE MODE"), tr("full_season", "Full Season Table"), Icons.Filled.TableChart, Color(0xFFA78BFA), null, onLeagueMode),
+      MenuModeItem("mode_worldcup", tr("world_cup", "WORLD CUP"), tr("national_teams", "16 National Teams"), Icons.Filled.Public, Color(0xFFFFD54F), "INTL", onWorldCup),
+      MenuModeItem("mode_training", tr("training", "TRAINING MODE"), tr("training_subtitle", "Drills, Targets & PKs"), Icons.Filled.FitnessCenter, Color(0xFF38BDF8), "5 DRILLS", onTraining),
+      MenuModeItem("mode_custom", tr("custom_match", "CUSTOM MATCH"), tr("physics_lab", "Physics & Rules Lab"), Icons.Filled.Tune, GoalCrimson, "SANDBOX", onCustomMatch),
+      MenuModeItem("mode_settings", tr("settings", "SETTINGS"), tr("audio_controls_saves", "Audio, Controls & Saves"), Icons.Filled.Settings, Color(0xFF94A3B8), null, onSettings),
     )
 
   Box(modifier = Modifier.fillMaxSize().background(PitchVoid)) {
@@ -203,7 +207,7 @@ fun MainMenuScreen(
           ) {
             Icon(Icons.Filled.MilitaryTech, contentDescription = "Trophy Room", tint = TrophyGold, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(4.dp))
-            Text("TROPHIES", fontFamily = DisplayFontFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = TrophyGold)
+            Text(tr("trophies", "TROPHIES"), fontFamily = DisplayFontFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = TrophyGold)
           }
         }
       }
