@@ -40,6 +40,7 @@ import com.example.ui.screens.KickOffSetupScreen
 import com.example.ui.screens.MainMenuScreen
 import com.example.ui.screens.MatchPlayScreen
 import com.example.ui.screens.PreMatchScreen
+import com.example.ui.screens.PlayerCareerScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.TournamentHubScreen
 import com.example.ui.screens.TrainingHubScreen
@@ -78,6 +79,7 @@ fun PuppetFC27App(vm: GameViewModel = viewModel()) {
   val saves by vm.savedSlotKeys.collectAsStateWithLifecycle()
   val pendingConfig by vm.pendingMatchConfig.collectAsStateWithLifecycle()
   val career by vm.careerState.collectAsStateWithLifecycle()
+  val playerCareer by vm.playerCareerState.collectAsStateWithLifecycle()
   val activeTournament by vm.activeTournament.collectAsStateWithLifecycle()
   val toast by vm.toastMessage.collectAsStateWithLifecycle()
 
@@ -109,6 +111,7 @@ fun PuppetFC27App(vm: GameViewModel = viewModel()) {
             hasCareerSave = saves.contains("career"),
             onKickOff = { vm.openKickOff(custom = false) },
             onCareer = { vm.openCareerMode() },
+            onPlayerCareer = { vm.openPlayerCareerMode() },
             onTournament = { vm.openTournamentMode(preset = null) },
             onChampionsLeague = { vm.openTournamentMode(preset = CompetitionType.CHAMPIONS_LEAGUE) },
             onLeagueMode = { vm.openTournamentMode(preset = CompetitionType.NATIONAL_LEAGUE) },
@@ -156,6 +159,16 @@ fun PuppetFC27App(vm: GameViewModel = viewModel()) {
             wonTrophy = route.wonTrophy,
             onRematch = { vm.replaceTop(AppRoute.PlayingMatch) },
             onContinue = { vm.popBack() },
+          )
+
+        AppRoute.PlayerCareer ->
+          PlayerCareerScreen(
+            career = playerCareer,
+            onBack = { vm.returnHome() },
+            onCreate = { name, nation, position, clubId -> vm.createPlayerCareer(name, nation, position, clubId) },
+            onPlayMatch = { vm.playPlayerCareerMatch() },
+            onTrain = { vm.trainPlayerCareer() },
+            onTransfer = { vm.acceptPlayerCareerTransfer(it) },
           )
 
         AppRoute.CareerSetup ->
