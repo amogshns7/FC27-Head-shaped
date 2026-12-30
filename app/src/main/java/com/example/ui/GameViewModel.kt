@@ -308,7 +308,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
       homeSubId = TeamCatalog.defaultSub(club).id, awayStrikerId = TeamCatalog.defaultStriker(opponent).id,
       awayKeeperId = TeamCatalog.defaultKeeper(opponent).id, stadiumId = club.defaultStadiumId,
       durationSec = s.defaultDurationSec, difficulty = runCatching { Difficulty.valueOf(s.defaultDifficulty) }.getOrDefault(Difficulty.PRO),
-      weather = Weather.CLEAR, format = MatchFormat.TWO_V_TWO))
+      weather = Weather.CLEAR, format = MatchFormat.ONE_V_ONE))
   }
   fun acceptPlayerCareerTransfer(offer: String) {
     val pc = _playerCareerState.value ?: return
