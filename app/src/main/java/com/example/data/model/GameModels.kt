@@ -385,6 +385,7 @@ data class MatchConfig(
   val competitionId: String? = null,
   val matchRefId: String? = null,
   val isKnockout: Boolean = false,
+  val careerPlayer: Player? = null,
 )
 
 data class MatchStats(
