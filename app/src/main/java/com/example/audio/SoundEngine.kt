@@ -7,7 +7,6 @@ import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import android.speech.tts.TextToSpeech
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -16,7 +15,6 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.sin
@@ -25,7 +23,7 @@ import kotlin.random.Random
 /**
  * Generates crisp procedural WAV sound effects in cache storage and plays them
  * via SoundPool for zero-latency football audio (kicks, power shots, whistles,
- * crossbar clangs, goal crowd roar, UI clicks). Supports optional TTS commentary.
+ * crossbar clangs, goal crowd roar, and UI clicks).
  */
 class SoundEngine(private val context: Context) {
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -52,13 +50,8 @@ class SoundEngine(private val context: Context) {
 
   @Volatile var sfxEnabled: Boolean = true
   @Volatile var crowdEnabled: Boolean = true
-  @Volatile var commentaryEnabled: Boolean = true
   @Volatile var hapticsEnabled: Boolean = true
   @Volatile var sfxVolume: Float = 0.85f
-
-  private var tts: TextToSpeech? = null
-  private var ttsReady = false
-  private var lastCommentaryMs = 0L
 
   private val vibrator: Vibrator? =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -85,19 +78,7 @@ class SoundEngine(private val context: Context) {
         ready = false
       }
     }
-    try {
-      tts =
-        TextToSpeech(context.applicationContext) { status ->
-          if (status == TextToSpeech.SUCCESS) {
-            tts?.language = Locale.US
-            tts?.setSpeechRate(1.12f)
-            tts?.setPitch(1.03f)
-            ttsReady = true
-          }
-        }
-    } catch (_: Exception) {
-      ttsReady = false
-    }
+
   }
 
   private fun loadSound(dir: File, name: String, pcm: ShortArray): Int {
@@ -149,23 +130,6 @@ class SoundEngine(private val context: Context) {
     if (idUiClick != 0) soundPool.play(idUiClick, sfxVolume * 0.45f, sfxVolume * 0.45f, 0, 0, 1.0f)
   }
 
-  fun speakCommentary(text: String, force: Boolean = false) {
-    if (!commentaryEnabled || !ttsReady) return
-    val now = System.currentTimeMillis()
-    if (!force && now - lastCommentaryMs < 3500L) return
-    lastCommentaryMs = now
-    try {
-      tts?.speak(
-        text,
-        if (force) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD,
-        null,
-        "fc27_$now",
-      )
-    } catch (_: Exception) {
-      // Ignore TTS failures gracefully
-    }
-  }
-
   fun vibrate(ms: Long) {
     if (!hapticsEnabled) return
     try {
@@ -182,8 +146,6 @@ class SoundEngine(private val context: Context) {
 
   fun release() {
     soundPool.release()
-    tts?.stop()
-    tts?.shutdown()
   }
 
   private fun synthesizeKick(heavy: Boolean): ShortArray {
