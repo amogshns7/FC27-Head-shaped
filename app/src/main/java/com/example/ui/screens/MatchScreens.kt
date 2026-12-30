@@ -104,6 +104,7 @@ import com.example.ui.theme.StadiumCard
 import com.example.ui.theme.StadiumCardHigh
 import com.example.ui.theme.TrophyGold
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 
 @Composable
 fun PreMatchScreen(
