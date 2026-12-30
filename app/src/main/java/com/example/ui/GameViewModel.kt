@@ -16,6 +16,11 @@ import com.example.data.model.CareerFixture
 import com.example.data.model.CareerStanding
 import com.example.data.model.CareerState
 import com.example.data.model.PlayerCareerState
+import com.example.data.model.Player
+import com.example.data.model.PlayerAppearance
+import com.example.data.model.HairStyle
+import com.example.data.model.FacialHair
+import com.example.data.model.SpecialAbility
 import com.example.data.model.CareerTransferRecord
 import com.example.data.model.CompetitionType
 import com.example.data.model.Difficulty
@@ -360,13 +365,55 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     val club = TeamCatalog.getById(pc.clubId)
     val opponent = TeamCatalog.clubs.firstOrNull { it.id != pc.clubId } ?: TeamCatalog.getById("barcelona")
     val s = settings.value
+    val playerPosition = runCatching { Position.valueOf(pc.position) }.getOrDefault(Position.FWD)
+    val playerHair = when (pc.hairstyle.lowercase()) {
+      "curly", "long wavy" -> HairStyle.CURLY
+      "braids" -> HairStyle.BRAIDS
+      "fade" -> HairStyle.FADE
+      "long straight" -> HairStyle.PONYTAIL
+      else -> HairStyle.SHORT
+    }
+    val playerAbility = when (pc.archetype) {
+      "Playmaker" -> SpecialAbility.CURVE_WIZARD
+      "Speedster" -> SpecialAbility.LIGHTNING_DASH
+      "Defender" -> SpecialAbility.SUPER_HEADER
+      "Goalkeeper" -> SpecialAbility.IRON_WALL
+      else -> SpecialAbility.POWER_ROCKET
+    }
+    val careerPlayer = Player(
+      id = "career_player",
+      name = pc.playerName,
+      shortName = pc.playerName.take(12).uppercase(),
+      nationality = pc.nationality,
+      flag = "",
+      position = playerPosition,
+      number = pc.shirtNumber,
+      ovr = pc.overall,
+      speed = pc.pace,
+      shooting = pc.shooting,
+      passing = pc.passing,
+      dribbling = pc.passing,
+      defense = if (playerPosition == Position.DEF || playerPosition == Position.GK) 68 else 42,
+      physical = (pc.weightKg * 0.75f).toInt().coerceIn(45, 95),
+      valueM = 1,
+      wageK = pc.salaryK,
+      clubId = club.id,
+      specialAbility = playerAbility,
+      appearance = PlayerAppearance(
+        skinToneHex = 0xFFE2B592,
+        hairStyle = playerHair,
+        hairColorHex = 0xFF211A16,
+        facialHair = FacialHair.NONE,
+        bootColorHex = 0xFFB8FF2C,
+      ),
+    )
     launchPreMatch(MatchConfig(mode = MatchModeContext.PLAYER_CAREER, modeTitle = "PLAYER CAREER",
       homeTeamId = club.id, awayTeamId = opponent.id,
       homeStrikerId = TeamCatalog.defaultStriker(club).id, homeKeeperId = TeamCatalog.defaultKeeper(club).id,
       homeSubId = TeamCatalog.defaultSub(club).id, awayStrikerId = TeamCatalog.defaultStriker(opponent).id,
       awayKeeperId = TeamCatalog.defaultKeeper(opponent).id, stadiumId = club.defaultStadiumId,
       durationSec = s.defaultDurationSec, difficulty = runCatching { Difficulty.valueOf(s.defaultDifficulty) }.getOrDefault(Difficulty.PRO),
-      weather = Weather.CLEAR, format = MatchFormat.ONE_V_ONE))
+      weather = Weather.CLEAR, format = MatchFormat.ONE_V_ONE, careerPlayer = careerPlayer))
   }
   fun acceptPlayerCareerTransfer(offer: String) {
     val pc = _playerCareerState.value ?: return
