@@ -43,10 +43,10 @@ fun PlayerCareerScreen(career: PlayerCareerState?, onBack: () -> Unit, onCreate:
      Text(TeamCatalog.getById(clubId).name,color=PitchVolt)
     }
     LazyColumn(Modifier.weight(.58f),verticalArrangement=Arrangement.spacedBy(6.dp)){
-     items(TeamCatalog.clubs,key={it.id}){team->
+     items(TeamCatalog.clubs.sortedWith(compareBy({ it.league }, { it.name })),key={it.id}){team->
       Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if(clubId==team.id) PitchVolt.copy(alpha=.16f) else StadiumCard).border(1.dp,if(clubId==team.id) PitchVolt else StadiumBorder,RoundedCornerShape(10.dp)).clickable{clubId=team.id}.padding(9.dp),verticalAlignment=Alignment.CenterVertically){
        TeamCrest(team,size=38.dp); Spacer(Modifier.width(9.dp))
-       Column(Modifier.weight(1f)){Text(team.name,color=BroadcastWhite,fontWeight=FontWeight.Bold);Text(team.country,color=BroadcastMuted,fontSize=11.sp)}
+       Column(Modifier.weight(1f)){Text(team.name,color=BroadcastWhite,fontWeight=FontWeight.Bold);Text("${team.league} • ${team.country}",color=BroadcastMuted,fontSize=11.sp)}
        Text("OVR ${team.ovr}",color=PitchVolt,fontWeight=FontWeight.Bold)
       }
      }
