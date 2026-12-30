@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.MilitaryTech
 import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material.icons.filled.Star
@@ -90,6 +91,7 @@ fun MainMenuScreen(
   hasCareerSave: Boolean,
   onKickOff: () -> Unit,
   onCareer: () -> Unit,
+  onPlayerCareer: () -> Unit,
   onTournament: () -> Unit,
   onChampionsLeague: () -> Unit,
   onLeagueMode: () -> Unit,
@@ -108,7 +110,8 @@ fun MainMenuScreen(
   val modes =
     listOf(
       MenuModeItem("mode_kickoff", "KICK OFF", "Quick Match • 1v1 / 2v2", Icons.Filled.SportsSoccer, PitchVolt, "PLAY", onKickOff),
-      MenuModeItem("mode_career", "CAREER MODE", if (hasCareerSave) "Continue Season" else "Manage a Club", Icons.Filled.Work, Color(0xFF4DFF88), if (hasCareerSave) "LIVE" else "NEW", onCareer),
+      MenuModeItem("mode_career", "MANAGER CAREER", if (hasCareerSave) "Continue Season" else "Manage a Club", Icons.Filled.Work, Color(0xFF4DFF88), if (hasCareerSave) "LIVE" else "NEW", onCareer),
+      MenuModeItem("mode_player_career", "PLAYER CAREER", "Become a football star", Icons.Filled.Person, ChampionsCyan, "NEW", onPlayerCareer),
       MenuModeItem("mode_tournament", "TOURNAMENT", "8 Global Competitions", Icons.Filled.EmojiEvents, TrophyGold, null, onTournament),
       MenuModeItem("mode_ucl", "CHAMPIONS LEAGUE", "Europe's Elite Cup", Icons.Filled.Star, ChampionsCyan, "UCL", onChampionsLeague),
       MenuModeItem("mode_league", "LEAGUE MODE", "Full Season Table", Icons.Filled.TableChart, Color(0xFFA78BFA), null, onLeagueMode),
