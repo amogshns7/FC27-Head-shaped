@@ -292,9 +292,10 @@ fun SettingsScreen(
   var selectedLanguage by remember { mutableStateOf(languagePrefs.getString("app_language", "en") ?: "en") }
   var languageMenuExpanded by remember { mutableStateOf(false) }
   val languages = listOf(
-    "fa" to "فارسی (ایران)", "en" to "English", "nl" to "Nederlands", "ar" to "العربية",
-    "es" to "Español", "fr" to "Français", "de" to "Deutsch", "pt" to "Português",
-    "tr" to "Türkçe", "it" to "Italiano", "ja" to "日本語", "zh" to "中文"
+    "fa" to "فارسی",
+    "en" to "English",
+    "es" to "Español",
+    "pt-BR" to "Português (Brasil)"
   )
   Column(
     modifier = Modifier.fillMaxSize().background(PitchVoid).windowInsetsPadding(WindowInsets.safeDrawing)
