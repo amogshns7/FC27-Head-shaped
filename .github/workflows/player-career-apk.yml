@@ -1,4 +1,4 @@
-name: Build FC27 Player Career APK # player-career-offers-leagues-2027 validation
+name: Build FC27 Player Career APK # player-career-offers-leagues-2027 club-rating validation
 
 on:
   push:
