@@ -47,6 +47,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import android.app.Activity
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -320,6 +321,7 @@ fun SettingsScreen(
                 selectedLanguage = code
                 languagePrefs.edit().putString("app_language", code).apply()
                 languageMenuExpanded = false
+                (context as? Activity)?.recreate()
               })
             }
           }
