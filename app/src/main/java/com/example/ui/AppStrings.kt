@@ -18,7 +18,18 @@ object AppStrings {
       "training" to "حالت تمرین", "training_subtitle" to "تمرین‌ها، هدف‌گیری و پنالتی",
       "custom_match" to "بازی سفارشی", "physics_lab" to "آزمایشگاه قوانین و فیزیک",
       "settings" to "تنظیمات", "audio_controls_saves" to "صدا، کنترل‌ها و ذخیره‌ها",
-      "trophies" to "جام‌ها"
+      "trophies" to "جام‌ها",
+      "language" to "زبان",
+      "audio_atmosphere" to "صدا و فضای ورزشگاه",
+      "sound_effects" to "افکت‌های صوتی (ضربه و سوت)",
+      "stadium_crowd" to "تماشاگران و تشویق گل",
+      "haptic_feedback" to "بازخورد لرزشی",
+      "master_sfx" to "میزان صدای اصلی",
+      "gameplay_controls" to "بازی و کنترل‌ها",
+      "default_difficulty" to "درجه سختی پیش‌فرض",
+      "default_match_format" to "قالب پیش‌فرض مسابقه",
+      "default_weather" to "آب‌وهوای پیش‌فرض",
+      "reset_all" to "پاک کردن همه پیشرفت‌های ذخیره‌شده"
     ),
     "en" to mapOf(
       "kick_off" to "KICK OFF", "quick_match" to "Quick Match • 1v1 / 2v2",
@@ -30,7 +41,18 @@ object AppStrings {
       "training" to "TRAINING MODE", "training_subtitle" to "Drills, Targets & PKs",
       "custom_match" to "CUSTOM MATCH", "physics_lab" to "Physics & Rules Lab",
       "settings" to "SETTINGS", "audio_controls_saves" to "Audio, Controls & Saves",
-      "trophies" to "TROPHIES"
+      "trophies" to "TROPHIES",
+      "language" to "LANGUAGE",
+      "audio_atmosphere" to "AUDIO & ATMOSPHERE",
+      "sound_effects" to "Sound Effects (Kicks & Whistle)",
+      "stadium_crowd" to "Stadium Crowd & Goal Roar",
+      "haptic_feedback" to "Haptic Vibration Feedback",
+      "master_sfx" to "Master SFX Volume",
+      "gameplay_controls" to "GAMEPLAY & CONTROLS",
+      "default_difficulty" to "Default Difficulty",
+      "default_match_format" to "Default Match Format",
+      "default_weather" to "Default Weather",
+      "reset_all" to "RESET ALL SAVED PROGRESS"
     ),
     "nl" to mapOf(
       "kick_off" to "AFTRAP", "quick_match" to "Snelle wedstrijd • 1 tegen 1 / 2 tegen 2",
@@ -42,7 +64,18 @@ object AppStrings {
       "training" to "TRAININGSMODUS", "training_subtitle" to "Oefeningen, doelen en penalty's",
       "custom_match" to "AANGEPASTE WEDSTRIJD", "physics_lab" to "Fysica- en regeltest",
       "settings" to "INSTELLINGEN", "audio_controls_saves" to "Geluid, bediening en opslag",
-      "trophies" to "PRIJZEN"
+      "trophies" to "PRIJZEN",
+      "language" to "TAAL",
+      "audio_atmosphere" to "GELUID & SFEER",
+      "sound_effects" to "Geluidseffecten (trappen en fluit)",
+      "stadium_crowd" to "Stadionpubliek en doelpuntgejuich",
+      "haptic_feedback" to "Trilfeedback",
+      "master_sfx" to "Algemeen geluidsvolume",
+      "gameplay_controls" to "SPEL & BEDIENING",
+      "default_difficulty" to "Standaard moeilijkheid",
+      "default_match_format" to "Standaard wedstrijdformaat",
+      "default_weather" to "Standaardweer",
+      "reset_all" to "ALLE OPGESLAGEN VOORTGANG WISSEN"
     ),
     "ar" to mapOf(
       "kick_off" to "ابدأ المباراة", "quick_match" to "مباراة سريعة • ١ ضد ١ / ٢ ضد ٢",
@@ -54,7 +87,18 @@ object AppStrings {
       "training" to "نمط التدريب", "training_subtitle" to "تدريبات وأهداف وركلات جزاء",
       "custom_match" to "مباراة مخصصة", "physics_lab" to "مختبر الفيزياء والقواعد",
       "settings" to "الإعدادات", "audio_controls_saves" to "الصوت والتحكم والحفظ",
-      "trophies" to "الكؤوس"
+      "trophies" to "الكؤوس",
+      "language" to "اللغة",
+      "audio_atmosphere" to "الصوت وأجواء الملعب",
+      "sound_effects" to "المؤثرات الصوتية (الركلات والصفارة)",
+      "stadium_crowd" to "هتاف الجماهير واحتفال الأهداف",
+      "haptic_feedback" to "الاهتزاز اللمسي",
+      "master_sfx" to "مستوى المؤثرات الصوتية",
+      "gameplay_controls" to "اللعب وأدوات التحكم",
+      "default_difficulty" to "مستوى الصعوبة الافتراضي",
+      "default_match_format" to "تنسيق المباراة الافتراضي",
+      "default_weather" to "الطقس الافتراضي",
+      "reset_all" to "إعادة تعيين كل التقدم المحفوظ"
     ),
     "es" to mapOf(
       "kick_off" to "JUGAR", "quick_match" to "Partido rápido • 1 contra 1 / 2 contra 2",
@@ -66,7 +110,18 @@ object AppStrings {
       "training" to "MODO ENTRENAMIENTO", "training_subtitle" to "Ejercicios, objetivos y penaltis",
       "custom_match" to "PARTIDO PERSONALIZADO", "physics_lab" to "Laboratorio de física y reglas",
       "settings" to "AJUSTES", "audio_controls_saves" to "Sonido, controles y partidas",
-      "trophies" to "TROFEOS"
+      "trophies" to "TROFEOS",
+      "language" to "IDIOMA",
+      "audio_atmosphere" to "AUDIO Y AMBIENTE",
+      "sound_effects" to "Efectos de sonido (golpes y silbato)",
+      "stadium_crowd" to "Público y celebración de goles",
+      "haptic_feedback" to "Respuesta por vibración",
+      "master_sfx" to "Volumen general de efectos",
+      "gameplay_controls" to "JUEGO Y CONTROLES",
+      "default_difficulty" to "Dificultad predeterminada",
+      "default_match_format" to "Formato de partido predeterminado",
+      "default_weather" to "Clima predeterminado",
+      "reset_all" to "RESTABLECER TODO EL PROGRESO GUARDADO"
     ),
     "fr" to mapOf(
       "kick_off" to "COUP D'ENVOI", "quick_match" to "Match rapide • 1 contre 1 / 2 contre 2",
@@ -78,7 +133,18 @@ object AppStrings {
       "training" to "MODE ENTRAÎNEMENT", "training_subtitle" to "Exercices, cibles et penalties",
       "custom_match" to "MATCH PERSONNALISÉ", "physics_lab" to "Laboratoire de physique et règles",
       "settings" to "PARAMÈTRES", "audio_controls_saves" to "Audio, commandes et sauvegardes",
-      "trophies" to "TROPHÉES"
+      "trophies" to "TROPHÉES",
+      "language" to "LANGUE",
+      "audio_atmosphere" to "AUDIO ET AMBIANCE",
+      "sound_effects" to "Effets sonores (frappes et sifflet)",
+      "stadium_crowd" to "Public du stade et célébration des buts",
+      "haptic_feedback" to "Retour haptique",
+      "master_sfx" to "Volume général des effets",
+      "gameplay_controls" to "JEU ET COMMANDES",
+      "default_difficulty" to "Difficulté par défaut",
+      "default_match_format" to "Format de match par défaut",
+      "default_weather" to "Météo par défaut",
+      "reset_all" to "RÉINITIALISER TOUTE LA PROGRESSION"
     ),
     "de" to mapOf(
       "kick_off" to "ANSTOSS", "quick_match" to "Schnelles Spiel • 1 gegen 1 / 2 gegen 2",
@@ -90,7 +156,18 @@ object AppStrings {
       "training" to "TRAININGSMODUS", "training_subtitle" to "Übungen, Ziele und Elfmeter",
       "custom_match" to "BENUTZERDEFINIERTES SPIEL", "physics_lab" to "Physik- und Regel-Labor",
       "settings" to "EINSTELLUNGEN", "audio_controls_saves" to "Audio, Steuerung und Speicherstände",
-      "trophies" to "POKALE"
+      "trophies" to "POKALE",
+      "language" to "SPRACHE",
+      "audio_atmosphere" to "AUDIO & ATMOSPHÄRE",
+      "sound_effects" to "Soundeffekte (Schüsse & Pfeife)",
+      "stadium_crowd" to "Stadionpublikum & Torjubel",
+      "haptic_feedback" to "Haptisches Vibrationsfeedback",
+      "master_sfx" to "Gesamtlautstärke der Effekte",
+      "gameplay_controls" to "SPIEL & STEUERUNG",
+      "default_difficulty" to "Standardschwierigkeit",
+      "default_match_format" to "Standard-Spielformat",
+      "default_weather" to "Standardwetter",
+      "reset_all" to "GESAMTEN SPIELFORTSCHRITT ZURÜCKSETZEN"
     ),
     "pt" to mapOf(
       "kick_off" to "COMEÇAR", "quick_match" to "Jogo rápido • 1 contra 1 / 2 contra 2",
@@ -102,7 +179,18 @@ object AppStrings {
       "training" to "MODO DE TREINO", "training_subtitle" to "Exercícios, alvos e penáltis",
       "custom_match" to "JOGO PERSONALIZADO", "physics_lab" to "Laboratório de física e regras",
       "settings" to "DEFINIÇÕES", "audio_controls_saves" to "Áudio, controlos e gravações",
-      "trophies" to "TROFÉUS"
+      "trophies" to "TROFÉUS",
+      "language" to "IDIOMA",
+      "audio_atmosphere" to "ÁUDIO E AMBIENTE",
+      "sound_effects" to "Efeitos sonoros (chutes e apito)",
+      "stadium_crowd" to "Público do estádio e festejo de golos",
+      "haptic_feedback" to "Resposta por vibração",
+      "master_sfx" to "Volume geral dos efeitos",
+      "gameplay_controls" to "JOGO E CONTROLOS",
+      "default_difficulty" to "Dificuldade predefinida",
+      "default_match_format" to "Formato de jogo predefinido",
+      "default_weather" to "Clima predefinido",
+      "reset_all" to "REPOR TODO O PROGRESSO GUARDADO"
     ),
     "tr" to mapOf(
       "kick_off" to "MAÇA BAŞLA", "quick_match" to "Hızlı maç • 1'e 1 / 2'ye 2",
@@ -114,7 +202,18 @@ object AppStrings {
       "training" to "ANTRENMAN MODU", "training_subtitle" to "Çalışmalar, hedefler ve penaltılar",
       "custom_match" to "ÖZEL MAÇ", "physics_lab" to "Fizik ve kurallar laboratuvarı",
       "settings" to "AYARLAR", "audio_controls_saves" to "Ses, kontroller ve kayıtlar",
-      "trophies" to "KUPALAR"
+      "trophies" to "KUPALAR",
+      "language" to "DİL",
+      "audio_atmosphere" to "SES VE STADYUM ATMOSFERİ",
+      "sound_effects" to "Ses efektleri (vuruşlar ve düdük)",
+      "stadium_crowd" to "Stadyum taraftarı ve gol sevinci",
+      "haptic_feedback" to "Titreşim geri bildirimi",
+      "master_sfx" to "Ana efekt sesi",
+      "gameplay_controls" to "OYUN VE KONTROLLER",
+      "default_difficulty" to "Varsayılan zorluk",
+      "default_match_format" to "Varsayılan maç biçimi",
+      "default_weather" to "Varsayılan hava durumu",
+      "reset_all" to "KAYITLI TÜM İLERLEMEYİ SIFIRLA"
     ),
     "it" to mapOf(
       "kick_off" to "CALCIO D'INIZIO", "quick_match" to "Partita veloce • 1 contro 1 / 2 contro 2",
@@ -126,7 +225,18 @@ object AppStrings {
       "training" to "MODALITÀ ALLENAMENTO", "training_subtitle" to "Esercizi, bersagli e rigori",
       "custom_match" to "PARTITA PERSONALIZZATA", "physics_lab" to "Laboratorio di fisica e regole",
       "settings" to "IMPOSTAZIONI", "audio_controls_saves" to "Audio, comandi e salvataggi",
-      "trophies" to "TROFEI"
+      "trophies" to "TROFEI",
+      "language" to "LINGUA",
+      "audio_atmosphere" to "AUDIO E ATMOSFERA",
+      "sound_effects" to "Effetti sonori (tiri e fischio)",
+      "stadium_crowd" to "Pubblico dello stadio ed esultanza",
+      "haptic_feedback" to "Feedback aptico",
+      "master_sfx" to "Volume generale effetti",
+      "gameplay_controls" to "GIOCO E COMANDI",
+      "default_difficulty" to "Difficoltà predefinita",
+      "default_match_format" to "Formato partita predefinito",
+      "default_weather" to "Meteo predefinito",
+      "reset_all" to "AZZERA TUTTI I PROGRESSI SALVATI"
     ),
     "ja" to mapOf(
       "kick_off" to "キックオフ", "quick_match" to "クイックマッチ • 1対1 / 2対2",
@@ -138,7 +248,18 @@ object AppStrings {
       "training" to "トレーニングモード", "training_subtitle" to "練習、ターゲット、PK",
       "custom_match" to "カスタムマッチ", "physics_lab" to "物理とルールのラボ",
       "settings" to "設定", "audio_controls_saves" to "音声、操作、セーブデータ",
-      "trophies" to "トロフィー"
+      "trophies" to "トロフィー",
+      "language" to "言語",
+      "audio_atmosphere" to "サウンドとスタジアム演出",
+      "sound_effects" to "効果音（キック・笛）",
+      "stadium_crowd" to "観客の歓声とゴール演出",
+      "haptic_feedback" to "触覚フィードバック",
+      "master_sfx" to "効果音の音量",
+      "gameplay_controls" to "ゲームと操作",
+      "default_difficulty" to "標準の難易度",
+      "default_match_format" to "標準の試合形式",
+      "default_weather" to "標準の天候",
+      "reset_all" to "保存した進行状況をすべてリセット"
     ),
     "zh" to mapOf(
       "kick_off" to "开始比赛", "quick_match" to "快速比赛 • 1对1 / 2对2",
@@ -159,4 +280,15 @@ object AppStrings {
       .getString("app_language", "en") ?: "en"
     return translations[language]?.get(key) ?: fallback
   }
-}
+},
+      "language" to "语言",
+      "audio_atmosphere" to "音效与球场氛围",
+      "sound_effects" to "音效（踢球与哨声）",
+      "stadium_crowd" to "球场观众与进球欢呼",
+      "haptic_feedback" to "触觉振动反馈",
+      "master_sfx" to "主音效音量",
+      "gameplay_controls" to "游戏与控制",
+      "default_difficulty" to "默认难度",
+      "default_match_format" to "默认比赛形式",
+      "default_weather" to "默认天气",
+      "reset_all" to "重置所有已保存进度"
