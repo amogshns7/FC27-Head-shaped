@@ -33,7 +33,7 @@ class LanMatchTransport(context: Context) : AutoCloseable {
   private val closed = AtomicBoolean(false)
   @Volatile private var socket: Socket? = null
   @Volatile private var server: ServerSocket? = null
-  @Volatile private var registration: NsdServiceInfo? = null
+  @Volatile private var registrationListener: NsdManager.RegistrationListener? = null
   @Volatile private var discovery: NsdManager.DiscoveryListener? = null
   @Volatile var listener: Listener? = null
 
@@ -48,9 +48,7 @@ class LanMatchTransport(context: Context) : AutoCloseable {
           serviceType = SERVICE_TYPE
           port = serverSocket.localPort
         }
-        registration = info
-        nsd.registerService(info, NsdManager.PROTOCOL_DNS_SD,
-          object : NsdManager.RegistrationListener {
+        val regListener = object : NsdManager.RegistrationListener {
             override fun onServiceRegistered(serviceInfo: NsdServiceInfo) { }
             override fun onRegistrationFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {
               listener?.onError("LAN service registration failed: $errorCode")
@@ -59,7 +57,9 @@ class LanMatchTransport(context: Context) : AutoCloseable {
             override fun onUnregistrationFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {
               listener?.onError("LAN service stop failed: $errorCode")
             }
-          })
+          }
+        registrationListener = regListener
+        nsd.registerService(info, NsdManager.PROTOCOL_DNS_SD, regListener)
         val peer = serverSocket.accept()
         attach(peer)
       } catch (e: Exception) {
@@ -138,12 +138,7 @@ class LanMatchTransport(context: Context) : AutoCloseable {
   override fun close() {
     if (!closed.compareAndSet(false, true)) return
     discovery?.let { runCatching { nsd.stopServiceDiscovery(it) } }
-    registration?.let { runCatching { nsd.unregisterService(object : NsdManager.RegistrationListener {
-      override fun onServiceRegistered(info: NsdServiceInfo) { }
-      override fun onRegistrationFailed(info: NsdServiceInfo, code: Int) { }
-      override fun onServiceUnregistered(info: NsdServiceInfo) { }
-      override fun onUnregistrationFailed(info: NsdServiceInfo, code: Int) { }
-    }) } }
+    registrationListener?.let { runCatching { nsd.unregisterService(it) } }
     runCatching { socket?.close() }
     runCatching { server?.close() }
     io.shutdownNow()
