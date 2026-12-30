@@ -542,10 +542,31 @@ private fun DrawScope.drawPuppetActor(
   val torsoW = 38f * s
   val torsoH = 29f * s
   clipRect(torsoLeft, torsoTop, torsoLeft + torsoW, torsoTop + torsoH) {
-    drawRect(kit.primaryColor, Offset(torsoLeft, torsoTop), Size(torsoW, torsoH))
+    // Layered fabric lighting gives the kit a more dimensional match-render finish.
+    drawRect(
+      brush = Brush.horizontalGradient(
+        colors = listOf(kit.primaryColor.copy(alpha = 0.78f), kit.primaryColor, kit.primaryColor.copy(alpha = 0.72f)),
+        startX = torsoLeft,
+        endX = torsoLeft + torsoW,
+      ),
+      topLeft = Offset(torsoLeft, torsoTop),
+      size = Size(torsoW, torsoH),
+    )
     withTransform({ translate(torsoLeft, torsoTop) }) {
       drawKitPattern(kit, torsoW, torsoH)
     }
+    drawRect(
+      brush = Brush.verticalGradient(
+        colors = listOf(Color.White.copy(alpha = 0.24f), Color.Transparent, Color.Black.copy(alpha = 0.18f)),
+        startY = torsoTop,
+        endY = torsoTop + torsoH,
+      ),
+      topLeft = Offset(torsoLeft, torsoTop),
+      size = Size(torsoW, torsoH),
+    )
+    // Fine collar and side seams remain subtle at the game's native scale.
+    drawLine(Color.White.copy(alpha = 0.42f), Offset(actor.x - 7f * s, torsoTop + 3f * s), Offset(actor.x + 7f * s, torsoTop + 3f * s), 1.4f * s)
+    drawLine(Color.Black.copy(alpha = 0.20f), Offset(torsoLeft + 3f * s, torsoTop + 7f * s), Offset(torsoLeft + 3f * s, torsoTop + torsoH - 5f * s), 1f * s)
   }
   drawRoundRect(outline, Offset(torsoLeft, torsoTop), Size(torsoW, torsoH), CornerRadius(7f, 7f), style = Stroke(2.6f))
 
@@ -626,16 +647,28 @@ private fun DrawScope.drawSoccerBall(ball: BallState, t: Float) {
       radius = r,
       center = c,
     )
-    // Classic bold cartoon soccer pentagons
-    val patchColor = if (ball.specialEffect != null) Color(ball.specialEffect!!.colorHex) else Color(0xFF111827)
-    drawCircle(patchColor, r * 0.34f, c)
+    // Five-sided stitched panels replace flat dots while keeping the ball readable in motion.
+    val patchColor = if (ball.specialEffect != null) Color(ball.specialEffect!!.colorHex) else Color(0xFF172033)
+    fun panelPath(cx: Float, cy: Float, radius: Float, phase: Float): Path =
+      Path().apply {
+        for (i in 0 until 5) {
+          val a = phase + i * (2f * PI.toFloat() / 5f)
+          val px = cx + cos(a) * radius
+          val py = cy + sin(a) * radius
+          if (i == 0) moveTo(px, py) else lineTo(px, py)
+        }
+        close()
+      }
+    drawPath(panelPath(ball.x, ball.y, r * 0.31f, -PI.toFloat() / 2f), patchColor)
     for (i in 0 until 5) {
-      val a = i * (2f * PI.toFloat() / 5f)
-      val px = ball.x + cos(a) * r * 0.78f
-      val py = ball.y + sin(a) * r * 0.78f
-      drawCircle(patchColor, r * 0.24f, Offset(px, py))
+      val a = i * (2f * PI.toFloat() / 5f) + ball.rotation * 0.18f
+      val px = ball.x + cos(a) * r * 0.70f
+      val py = ball.y + sin(a) * r * 0.70f
+      drawPath(panelPath(px, py, r * 0.19f, a), patchColor)
+      drawCircle(Color.White.copy(alpha = 0.34f), r * 0.035f, Offset(px - r * 0.04f, py - r * 0.04f))
     }
-    drawCircle(Color(0xFF0F172A), r, c, style = Stroke(2.6f))
+    drawCircle(Color.White.copy(alpha = 0.42f), r * 0.08f, Offset(ball.x - r * 0.34f, ball.y - r * 0.42f))
+    drawCircle(Color(0xFF0F172A), r, c, style = Stroke(2.2f))
   }
 }
 
