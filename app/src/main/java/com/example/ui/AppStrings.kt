@@ -280,15 +280,4 @@ object AppStrings {
       .getString("app_language", "en") ?: "en"
     return translations[language]?.get(key) ?: fallback
   }
-},
-      "language" to "语言",
-      "audio_atmosphere" to "音效与球场氛围",
-      "sound_effects" to "音效（踢球与哨声）",
-      "stadium_crowd" to "球场观众与进球欢呼",
-      "haptic_feedback" to "触觉振动反馈",
-      "master_sfx" to "主音效音量",
-      "gameplay_controls" to "游戏与控制",
-      "default_difficulty" to "默认难度",
-      "default_match_format" to "默认比赛形式",
-      "default_weather" to "默认天气",
-      "reset_all" to "重置所有已保存进度"
+}
