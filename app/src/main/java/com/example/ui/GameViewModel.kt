@@ -315,7 +315,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
   fun simulatePlayerCareerFixture() {
     val pc = _playerCareerState.value ?: return
-    val opponent = TeamCatalog.clubs.filter { it.id != pc.clubId && !it.isNational }.getOrNull(pc.simulatedMatches % (TeamCatalog.clubs.size - 1))
+    val opponents = TeamCatalog.clubs.filter { it.id != pc.clubId && !it.isNational }
+    val opponent = opponents.getOrNull(pc.simulatedMatches % opponents.size.coerceAtLeast(1))
     val opponentName = opponent?.name ?: "Rival FC"
     val playerContribution = if (pc.position == "GK") 0 else Random.nextInt(0, 3)
     val teamGoals = (playerContribution + Random.nextInt(0, 3)).coerceAtMost(5)
