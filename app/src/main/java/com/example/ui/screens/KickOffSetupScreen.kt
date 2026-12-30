@@ -247,7 +247,7 @@ fun KickOffSetupScreen(
               FcChip("NATIONAL (${TeamCatalog.nationalTeams.size})", showNationalTeams == 1, { showNationalTeams = 1 }, TrophyGold)
             }
             Spacer(Modifier.height(6.dp))
-            val list = if (showNationalTeams == 0) TeamCatalog.clubs else TeamCatalog.nationalTeams
+            val list = (if (showNationalTeams == 0) TeamCatalog.clubs else TeamCatalog.nationalTeams).sortedWith(compareBy({ it.league }, { it.name }))
             LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
               items(list, key = { it.id }) { team ->
                 val isSelected = if (pickingHomeTeam == 1) config.homeTeamId == team.id else config.awayTeamId == team.id
@@ -284,7 +284,7 @@ fun KickOffSetupScreen(
                   Spacer(Modifier.width(10.dp))
                   Column(modifier = Modifier.weight(1f)) {
                     Text(team.name, fontFamily = DisplayFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = BroadcastWhite)
-                    Text("${team.country} • ${team.rosterIds.size} stars", fontSize = 10.sp, color = BroadcastMuted)
+                    Text("${team.league} • ${team.country} • ${team.rosterIds.size} players", fontSize = 10.sp, color = BroadcastMuted)
                   }
                   RatingPill(team.attack, "A", PitchVolt)
                   Spacer(Modifier.width(4.dp))
