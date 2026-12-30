@@ -365,8 +365,8 @@ object TeamCatalog {
         isNational = false,
         budgetM = (template.budgetM * 0.72).toInt(),
         rosterIds = when (spec.id) {
-          "inter_miami" -> listOf("messi", "de_paul", "marmoush", "alisson")
-          "al_nassr" -> listOf("ronaldo", "mane", "brozovic", "diogo_costa")
+          "inter_miami" -> listOf("messi", "de_paul", "casemiro", "german_berterame", "dayne_st_clair")
+          "al_nassr" -> listOf("ronaldo", "mane", "joao_felix", "samu_costa")
           else -> template.rosterIds
         },
         stars = 0,
