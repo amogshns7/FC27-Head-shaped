@@ -12,7 +12,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -36,6 +35,10 @@ jobs:
         run: |
           test -n "$KEYSTORE_BASE64"
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload-key.jks"
+          keytool -list -keystore "$RUNNER_TEMP/upload-key.jks" -storepass "$STORE_PASSWORD" -alias fc27 >/dev/null
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
 
       - name: Build release APK
         env:
@@ -46,9 +49,15 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon clean assembleRelease
 
-      - name: Upload APK
+      - name: Verify APK signature
+        run: |
+          APK=$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)
+          test -n "$APK"
+          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner" verify --verbose "$APK"
+
+      - name: Upload signed release APK
         uses: actions/upload-artifact@v4
         with:
-          name: FC27-Head-shaped-release
+          name: FC27-10-Leagues-SIGNED-RELEASE
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
