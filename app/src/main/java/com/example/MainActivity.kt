@@ -165,8 +165,8 @@ fun PuppetFC27App(vm: GameViewModel = viewModel()) {
           PlayerCareerScreen(
             career = playerCareer,
             onBack = { vm.returnHome() },
-            onCreate = { name, nation, position, clubId, shirt, height, weight, foot, archetype, face ->
-              vm.createPlayerCareer(name, nation, position, clubId, shirt, height, weight, foot, archetype, face)
+            onCreate = { name, nation, position, clubId, shirt, height, weight, foot, archetype, face, hairstyle ->
+              vm.createPlayerCareer(name, nation, position, clubId, shirt, height, weight, foot, archetype, face, hairstyle)
             },
             onPlayMatch = { vm.playPlayerCareerMatch() },
             onSimSeasonMatch = { vm.simulatePlayerCareerFixture() },
