@@ -34,12 +34,19 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -277,6 +284,15 @@ fun SettingsScreen(
   onBack: () -> Unit,
   onResetAll: () -> Unit,
 ) {
+  val context = LocalContext.current
+  val languagePrefs = remember { context.getSharedPreferences("fc27_preferences", android.content.Context.MODE_PRIVATE) }
+  var selectedLanguage by remember { mutableStateOf(languagePrefs.getString("app_language", "en") ?: "en") }
+  var languageMenuExpanded by remember { mutableStateOf(false) }
+  val languages = listOf(
+    "fa" to "فارسی (ایران)", "en" to "English", "nl" to "Nederlands", "ar" to "العربية",
+    "es" to "Español", "fr" to "Français", "de" to "Deutsch", "pt" to "Português",
+    "tr" to "Türkçe", "it" to "Italiano", "ja" to "日本語", "zh" to "中文"
+  )
   Column(
     modifier = Modifier.fillMaxSize().background(PitchVoid).windowInsetsPadding(WindowInsets.safeDrawing)
   ) {
@@ -292,6 +308,22 @@ fun SettingsScreen(
         modifier = Modifier.weight(0.5f).fillMaxHeight().clip(RoundedCornerShape(14.dp)).background(StadiumCard).border(1.dp, StadiumBorder, RoundedCornerShape(14.dp)).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
+        Text("LANGUAGE", fontFamily = DisplayFontFamily, fontWeight = FontWeight.Black, fontSize = 17.sp, color = ChampionsCyan)
+        Box {
+          Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(StadiumCardHigh).clickable { languageMenuExpanded = true }.padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(languages.firstOrNull { it.first == selectedLanguage }?.second ?: "English", color = BroadcastWhite, fontSize = 14.sp)
+            Text("▼", color = PitchVolt)
+          }
+          DropdownMenu(expanded = languageMenuExpanded, onDismissRequest = { languageMenuExpanded = false }) {
+            languages.forEach { (code, label) ->
+              DropdownMenuItem(text = { Text(label) }, onClick = {
+                selectedLanguage = code
+                languagePrefs.edit().putString("app_language", code).apply()
+                languageMenuExpanded = false
+              })
+            }
+          }
+        }
         Text("AUDIO & ATMOSPHERE", fontFamily = DisplayFontFamily, fontWeight = FontWeight.Black, fontSize = 17.sp, color = PitchVolt)
         ToggleRow("Sound Effects (Kicks & Whistle)", settings.sfxEnabled) { v -> onUpdate { it.copy(sfxEnabled = v) } }
         ToggleRow("Stadium Crowd & Goal Roar", settings.crowdEnabled) { v -> onUpdate { it.copy(crowdEnabled = v) } }
