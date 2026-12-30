@@ -244,7 +244,7 @@ class MatchEngine(
 
   init {
     val hStriker =
-      PlayerCatalog.getOrNull(config.homeStrikerId) ?: TeamCatalog.defaultStriker(homeTeam)
+      config.careerPlayer ?: PlayerCatalog.getOrNull(config.homeStrikerId) ?: TeamCatalog.defaultStriker(homeTeam)
     val hKeeper =
       PlayerCatalog.getOrNull(config.homeKeeperId) ?: TeamCatalog.defaultKeeper(homeTeam)
     val aStriker =
