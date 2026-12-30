@@ -484,7 +484,10 @@ class MatchEngine(
     homeSpecialCharge = (homeSpecialCharge + dt * chargeRate).coerceAtMost(1f)
     awaySpecialCharge = (awaySpecialCharge + dt * chargeRate * 0.72f).coerceAtMost(1f)
 
-    // Switch control between striker & keeper in 2v2
+    // Switch control between striker & keeper for each locally controlled side.
+    if (opponentInput?.switchPlayerTriggered == true && awayKeeper != null) {
+      controllingAwayKeeper = !controllingAwayKeeper
+    }
     if (input.switchPlayerTriggered && homeKeeper != null) {
       controllingKeeper = !controllingKeeper
       setCommentary(
@@ -515,9 +518,24 @@ class MatchEngine(
     }
 
     if (config.trainingDrill == null) {
-      updateAiActor(awayStriker, dt, isKeeper = false)
+      if (opponentInput == null) {
+        updateAiActor(awayStriker, dt, isKeeper = false)
+        awayKeeper?.let { updateAiActor(it, dt, isKeeper = true) }
+      } else {
+        if (opponentInput.shootHeld) awayShootCharge = (awayShootCharge + dt * 1.45f).coerceAtMost(1f)
+        val awayReleased = awayWasShootHeld && !opponentInput.shootHeld
+        val awayKick = opponentInput.shootTriggered || awayReleased
+        val awayPower = if (awayKick) max(awayShootCharge, if (opponentInput.shootTriggered) 0.48f else 0.35f) else 0f
+        if (awayReleased || opponentInput.shootTriggered) awayShootCharge = 0f
+        awayWasShootHeld = opponentInput.shootHeld
+        val awayUserActor = if (controllingAwayKeeper && awayKeeper != null) awayKeeper else awayStriker
+        updateUserActor(awayUserActor, dt, opponentInput, awayKick, awayPower)
+        if (controllingAwayKeeper && awayKeeper != null) updateAiActor(awayStriker, dt, isKeeper = false)
+        else awayKeeper?.let { updateAiActor(it, dt, isKeeper = true) }
+      }
+    } else {
+      awayKeeper?.let { updateAiActor(it, dt, isKeeper = true) }
     }
-    awayKeeper?.let { updateAiActor(it, dt, isKeeper = true) }
 
     // Actor-to-actor funny puppet bumps
     if (config.trainingDrill == null) {
