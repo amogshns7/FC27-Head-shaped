@@ -212,6 +212,9 @@ class MatchEngine(
   var shootCharge: Float = 0f
   private var wasShootHeld: Boolean = false
   private var controllingKeeper: Boolean = false
+  private var controllingAwayKeeper: Boolean = false
+  private var awayShootCharge: Float = 0f
+  private var awayWasShootHeld: Boolean = false
 
   var commentary: String = "KICK OFF! Let's play Puppet FC 27!"
     private set
@@ -422,7 +425,7 @@ class MatchEngine(
     }
   }
 
-  fun update(rawDt: Float, input: ControlInput) {
+  fun update(rawDt: Float, input: ControlInput, opponentInput: ControlInput? = null) {
     if (isPaused || phase == MatchPhase.HALFTIME || phase == MatchPhase.FULLTIME) return
     val dt = rawDt.coerceIn(0f, 0.033f)
     worldClock += dt
