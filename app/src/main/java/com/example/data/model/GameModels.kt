@@ -355,6 +355,7 @@ enum class MatchModeContext {
   WORLD_CUP,
   CUSTOM,
   TRAINING,
+  PLAYER_CAREER,
 }
 
 data class MatchConfig(

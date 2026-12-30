@@ -6,6 +6,7 @@ import com.example.data.db.GameSettingsEntity
 import com.example.data.db.MatchHistoryEntity
 import com.example.data.db.PlayerProfileEntity
 import com.example.data.db.SaveSlotEntity
+import com.example.data.model.PlayerCareerState
 import com.example.data.model.CareerState
 import com.example.data.model.MatchStats
 import com.example.data.model.TournamentState
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.map
 class GameRepository(private val dao: GameDao) {
   private val moshi: Moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()
   private val careerAdapter = moshi.adapter(CareerState::class.java)
+  private val playerCareerAdapter = moshi.adapter(PlayerCareerState::class.java)
   private val tournamentAdapter = moshi.adapter(TournamentState::class.java)
   private val trophyListType =
     Types.newParameterizedType(List::class.java, TrophyRecord::class.java)
@@ -192,6 +194,10 @@ class GameRepository(private val dao: GameDao) {
     }
 
   suspend fun deleteCareer() = dao.deleteSave("career")
+
+  suspend fun savePlayerCareer(state: PlayerCareerState) { dao.saveSlot(SaveSlotEntity("player_career", playerCareerAdapter.toJson(state))) }
+  suspend fun loadPlayerCareer(): PlayerCareerState? = try { dao.getSaveOnce("player_career")?.jsonPayload?.let { playerCareerAdapter.fromJson(it) } } catch (_: Exception) { null }
+  suspend fun deletePlayerCareer() = dao.deleteSave("player_career")
 
   suspend fun saveTournament(slotKey: String, state: TournamentState) {
     dao.saveSlot(SaveSlotEntity(slotKey, tournamentAdapter.toJson(state)))

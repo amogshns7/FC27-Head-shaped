@@ -15,6 +15,7 @@ import com.example.data.db.PlayerProfileEntity
 import com.example.data.model.CareerFixture
 import com.example.data.model.CareerStanding
 import com.example.data.model.CareerState
+import com.example.data.model.PlayerCareerState
 import com.example.data.model.CareerTransferRecord
 import com.example.data.model.CompetitionType
 import com.example.data.model.Difficulty
@@ -55,6 +56,7 @@ sealed class AppRoute {
   ) : AppRoute()
   data object CareerSetup : AppRoute()
   data object CareerHub : AppRoute()
+  data object PlayerCareer : AppRoute()
   data class TournamentHub(val presetType: CompetitionType? = null) : AppRoute()
   data object TrainingHub : AppRoute()
   data object TrophyRoom : AppRoute()
@@ -85,6 +87,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
   val pendingMatchConfig: StateFlow<MatchConfig> = _pendingMatchConfig.asStateFlow()
 
   private val _careerState = MutableStateFlow<CareerState?>(null)
+  private val _playerCareerState = MutableStateFlow<PlayerCareerState?>(null)
+  val playerCareerState: StateFlow<PlayerCareerState?> = _playerCareerState.asStateFlow()
   val careerState: StateFlow<CareerState?> = _careerState.asStateFlow()
 
   private val _activeTournament = MutableStateFlow<TournamentState?>(null)
@@ -99,6 +103,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     viewModelScope.launch {
       repository.ensureInitialized()
       _careerState.value = repository.loadCareer()
+      _playerCareerState.value = repository.loadPlayerCareer()
       repository.settingsFlow.collect { s ->
         soundEngine.sfxEnabled = s.sfxEnabled
         soundEngine.crowdEnabled = s.crowdEnabled
@@ -220,6 +225,20 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
       var trophyWon: String? = null
       when (cfg.mode) {
+        MatchModeContext.PLAYER_CAREER -> {
+          val pc = _playerCareerState.value
+          if (pc != null) {
+            val scored = if (pc.position == "GK") 0 else stats.homeScore
+            val assists = if (pc.position == "GK" || stats.homeScore == 0) 0 else (stats.homeScore - 1).coerceAtLeast(0)
+            val improved = pc.copy(appearances = pc.appearances + 1, goals = pc.goals + scored, assists = pc.assists + assists,
+              cleanSheets = pc.cleanSheets + if (stats.awayScore == 0) 1 else 0,
+              overall = (pc.overall + if (stats.homeScore > stats.awayScore) 1 else 0).coerceAtMost(99),
+              transferOffers = if (pc.overall >= 72 && pc.appearances % 3 == 2) (pc.transferOffers + listOf("${TeamCatalog.clubs.firstOrNull { it.id != pc.clubId }?.name ?: "New Club"} • Contract offer")).distinct() else pc.transferOffers)
+            _playerCareerState.value = improved
+            repository.savePlayerCareer(improved)
+            showToast("Player match recorded • +${scored} goals")
+          }
+        }
         MatchModeContext.CAREER -> {
           cfg.matchRefId?.let { fixtureId ->
             trophyWon = advanceCareerAfterMatch(fixtureId, stats.homeScore, stats.awayScore)
@@ -252,6 +271,51 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
       replaceTop(AppRoute.FullTimeResult(stats, xp, coins, trophyWon))
     }
+  }
+
+  // =========================================================================
+  // PLAYER CAREER MODE
+  // =========================================================================
+  fun openPlayerCareerMode() {
+    viewModelScope.launch { _playerCareerState.value = repository.loadPlayerCareer(); navigate(AppRoute.PlayerCareer) }
+  }
+  fun createPlayerCareer(name: String, nation: String, position: String, clubId: String) {
+    val state = PlayerCareerState(playerName = name.ifBlank { "Alex Player" }, nationality = nation.ifBlank { "Germany" },
+      position = position, clubId = clubId, overall = 65,
+      pace = if (position == "FWD") 70 else 64, shooting = if (position == "FWD") 70 else 62,
+      passing = if (position == "MID") 70 else 64)
+    _playerCareerState.value = state
+    viewModelScope.launch { repository.savePlayerCareer(state); showToast("Player career started at ${TeamCatalog.getById(clubId).name}") }
+  }
+  fun trainPlayerCareer() {
+    val pc = _playerCareerState.value ?: return
+    if (pc.trainingPoints <= 0) { showToast("No training points left this week."); return }
+    val next = pc.copy(overall = (pc.overall + 1).coerceAtMost(99),
+      pace = (pc.pace + if (pc.position == "FWD") 1 else 0).coerceAtMost(99),
+      shooting = (pc.shooting + if (pc.position == "FWD") 1 else 0).coerceAtMost(99),
+      passing = (pc.passing + if (pc.position == "MID") 1 else 0).coerceAtMost(99), trainingPoints = pc.trainingPoints - 1)
+    _playerCareerState.value = next
+    viewModelScope.launch { repository.savePlayerCareer(next); showToast("Training complete • OVR ${next.overall}") }
+  }
+  fun playPlayerCareerMatch() {
+    val pc = _playerCareerState.value ?: return
+    val club = TeamCatalog.getById(pc.clubId)
+    val opponent = TeamCatalog.clubs.firstOrNull { it.id != pc.clubId } ?: TeamCatalog.getById("barcelona")
+    val s = settings.value
+    launchPreMatch(MatchConfig(mode = MatchModeContext.PLAYER_CAREER, modeTitle = "PLAYER CAREER",
+      homeTeamId = club.id, awayTeamId = opponent.id,
+      homeStrikerId = TeamCatalog.defaultStriker(club).id, homeKeeperId = TeamCatalog.defaultKeeper(club).id,
+      homeSubId = TeamCatalog.defaultSub(club).id, awayStrikerId = TeamCatalog.defaultStriker(opponent).id,
+      awayKeeperId = TeamCatalog.defaultKeeper(opponent).id, stadiumId = club.defaultStadiumId,
+      durationSec = s.defaultDurationSec, difficulty = runCatching { Difficulty.valueOf(s.defaultDifficulty) }.getOrDefault(Difficulty.PRO),
+      weather = Weather.CLEAR, format = MatchFormat.TWO_V_TWO))
+  }
+  fun acceptPlayerCareerTransfer(offer: String) {
+    val pc = _playerCareerState.value ?: return
+    val destination = TeamCatalog.clubs.firstOrNull { it.name in offer && it.id != pc.clubId } ?: return
+    val next = pc.copy(clubId = destination.id, salaryK = pc.salaryK + 5, transferOffers = pc.transferOffers - offer)
+    _playerCareerState.value = next
+    viewModelScope.launch { repository.savePlayerCareer(next); showToast("Transfer completed: ${destination.name}") }
   }
 
   // =========================================================================
